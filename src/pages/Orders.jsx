@@ -1,4 +1,4 @@
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { Check, ChevronRight, CircleX, MapPin, MessageCircle, Package, ShieldCheck } from 'lucide-react';
 import { ORDER_STEPS, STATUS_LABELS } from '../data/mock';
 import { useOrderCourier } from '../state/useOrderCourier';
@@ -6,6 +6,10 @@ import { useCatalog } from '../state/Catalog';
 import { DEMO_MODE } from '../lib/supabase';
 import { money } from '../lib/format';
 import { useApp } from '../state/AppState';
+import { useStartChat } from '../state/useStartChat';
+
+// Un negocio suspendido sale del catálogo, pero sus pedidos se siguen viendo
+const UNAVAILABLE_BUSINESS = { name: 'Negocio no disponible', cover: null };
 import { EmptyState, Img, PageHeader } from '../components/ui';
 
 const stepLabel = (status) => STATUS_LABELS[status];
@@ -28,7 +32,7 @@ export function OrderList() {
   }
 
   const Row = ({ o }) => {
-    const b = getBusiness(o.businessId);
+    const b = getBusiness(o.businessId) ?? UNAVAILABLE_BUSINESS;
     return (
       <Link to={`/pedidos/${o.id}`} className="card order-row">
         <Img src={b.cover} alt="" />
@@ -76,14 +80,14 @@ export function OrderList() {
 
 export function OrderDetail() {
   const { id } = useParams();
-  const navigate = useNavigate();
-  const { myOrders, advanceOrder, openConversation } = useApp();
+  const { myOrders, advanceOrder } = useApp();
   const { getBusiness, getProduct } = useCatalog();
+  const [startChat, opening] = useStartChat();
   const order = myOrders.find((o) => o.id === id);
   const courier = useOrderCourier(order);
   if (!order) return <Navigate to="/pedidos" replace />;
 
-  const business = getBusiness(order.businessId);
+  const business = getBusiness(order.businessId) ?? UNAVAILABLE_BUSINESS;
   const address = order.address;
   const cancelled = order.status === 'cancelado';
   const currentIdx = ORDER_STEPS.findIndex((s) => s.key === order.status);
@@ -174,7 +178,7 @@ export function OrderDetail() {
               {address.reference && ` · ${address.reference}`}
             </p>
           </section>
-          <button className="btn btn-secondary btn-block" onClick={() => navigate(`/chat/${openConversation(business.id)}`)}>
+          <button className="btn btn-secondary btn-block" onClick={() => startChat(order.businessId)} disabled={opening}>
             <MessageCircle size={18} /> Escribir a {business.name}
           </button>
         </aside>

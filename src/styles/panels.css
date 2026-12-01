@@ -162,6 +162,11 @@ textarea.input { resize: vertical; }
 .input-money .input { padding-left: 24px; }
 .variant-list { display: flex; flex-direction: column; gap: 8px; }
 .variant-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; }
+.variant-row + .variant-row { padding-top: 12px; border-top: 1px solid var(--border); }
+.variant-old-label { grid-column: 1; }
+.variant-row > .input-money:nth-of-type(2) { grid-column: 2; }
+.variant-old-error { grid-column: 1 / -1; margin: 0; }
+.input-error { border-color: var(--danger); }
 .photo-drop {
   position: relative;
   display: flex;

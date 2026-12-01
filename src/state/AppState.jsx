@@ -10,6 +10,7 @@ import {
 import { useAuth } from '../auth/AuthProvider';
 import { useCatalog } from './Catalog';
 import { supabase, DEMO_MODE } from '../lib/supabase';
+import { useConversations } from './chat';
 
 const AppContext = createContext(null);
 
@@ -32,6 +33,7 @@ function toOrder(row) {
     businessId: row.businesses?.slug,
     customer: { id: row.buyer_id, name: row.customer_name, phone: row.customer_phone },
     createdAt: orderDateLabel(row.created_at),
+    createdAtIso: row.created_at,
     status: row.status,
     items: (row.order_items ?? []).map((i) => ({
       productId: i.product_id,
@@ -86,14 +88,16 @@ export function AppStateByUser({ children }) {
 
 function AppStateProvider({ children }) {
   const { profile, session } = useAuth();
-  const { getProduct } = useCatalog();
+  const { getProduct, getBusiness } = useCatalog();
   const isRealUser = Boolean(profile);
+  const isRealBuyer = profile?.role === 'comprador';
   // Datos de ejemplo (Isabel, pedidos y chats) solo en modo demo y sin sesión
   const useDemoData = DEMO_MODE && !isRealUser;
   const [cart, setCart] = useState(loadCart);
   // Con cuenta real los pedidos llegan de Supabase (fases 5 y 6); los de ejemplo son solo para la demo.
   const [orders, setOrders] = useState(useDemoData ? initialOrders : []);
-  const [conversations, setConversations] = useState(useDemoData ? initialConversations : []);
+  // Chat: con cuenta de comprador vive en Supabase (fase 7); en la demo, en memoria.
+  const [demoConversations, setConversations] = useState(useDemoData ? initialConversations : []);
   const [demoPro, setDemoPro] = useState(false);
   const [demoAddresses, setDemoAddresses] = useState(currentUser.addresses);
   const [account, setAccount] = useState({ points: 0, addresses: [], pro: false, loaded: false });
@@ -316,28 +320,52 @@ function AppStateProvider({ children }) {
 
   const [courierAvailable, setCourierAvailable] = useState(true);
 
-  const sendMessage = useCallback((conversationId, text) => {
-    setConversations((prev) =>
-      prev.map((c) =>
-        c.id === conversationId ? { ...c, messages: [...c.messages, { from: 'me', text, time: nowLabel() }] } : c,
-      ),
-    );
-  }, []);
+  const chat = useConversations(profileId, isRealBuyer);
+  const { send: chatSend, markRead: chatMarkRead, open: chatOpen } = chat;
+  const conversations = isRealBuyer ? chat.conversations : demoConversations;
 
-  const markRead = useCallback((conversationId) => {
-    setConversations((prev) => prev.map((c) => (c.id === conversationId && c.unread ? { ...c, unread: 0 } : c)));
-  }, []);
-
-  /** Devuelve la conversación con el negocio, creándola si no existe. */
-  const openConversation = useCallback(
-    (businessId) => {
-      const existing = conversations.find((c) => c.businessId === businessId);
-      if (existing) return existing.id;
-      const id = `c-${businessId}`;
-      setConversations((prev) => [{ id, businessId, unread: 0, messages: [] }, ...prev]);
-      return id;
+  /** Envía un mensaje. Devuelve {} o { error }. */
+  const sendMessage = useCallback(
+    async (conversationId, text) => {
+      if (isRealBuyer) return chatSend(conversationId, text);
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.id === conversationId ? { ...c, messages: [...c.messages, { from: 'me', text, time: nowLabel() }] } : c,
+        ),
+      );
+      return {};
     },
-    [conversations],
+    [isRealBuyer, chatSend],
+  );
+
+  const markRead = useCallback(
+    (conversationId) => {
+      if (isRealBuyer) return chatMarkRead(conversationId);
+      setConversations((prev) => prev.map((c) => (c.id === conversationId && c.unread ? { ...c, unread: 0 } : c)));
+    },
+    [isRealBuyer, chatMarkRead],
+  );
+
+  /**
+   * Devuelve la conversación con el negocio (por su slug), creándola si no existe.
+   * Devuelve { id }, { needsLogin: true } o { error }.
+   */
+  const openConversation = useCallback(
+    async (businessId) => {
+      if (useDemoData) {
+        const existing = demoConversations.find((c) => c.businessId === businessId);
+        if (existing) return { id: existing.id };
+        const id = `c-${businessId}`;
+        setConversations((prev) => [{ id, businessId, unread: 0, messages: [] }, ...prev]);
+        return { id };
+      }
+      if (!isRealUser) return { needsLogin: true };
+      if (!isRealBuyer) return { error: 'Para escribirle a un negocio, ingresa con una cuenta de comprador.' };
+      const business = getBusiness(businessId);
+      if (!business?.dbId) return { error: 'Este negocio no está disponible en este momento.' };
+      return chatOpen(business.dbId);
+    },
+    [useDemoData, demoConversations, isRealUser, isRealBuyer, getBusiness, chatOpen],
   );
 
   const unreadCount = conversations.reduce((s, c) => s + c.unread, 0);
@@ -365,6 +393,7 @@ function AppStateProvider({ children }) {
     courierAvailable,
     setCourierAvailable,
     conversations,
+    chatLoaded: isRealBuyer ? chat.loaded : true,
     sendMessage,
     markRead,
     openConversation,

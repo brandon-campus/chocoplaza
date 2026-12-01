@@ -9,6 +9,7 @@ En el panel de Supabase → **SQL Editor**, ejecuta en este orden:
 3. `seed.sql` (solo para demos): 14 negocios y 25 productos de ejemplo. No lo cargues en la base de pruebas reales ni en producción.
 4. `migrations/20261111140000_funciones_privadas_e_indices.sql`: correcciones de los avisos de Supabase. Mueve las funciones auxiliares de RLS al esquema `private`, agrega índices y unifica las políticas de direcciones.
 5. `migrations/20261124120000_pedidos_y_estados.sql`: creación de pedidos (`place_orders`, con pago simulado hasta conectar la pasarela), flujo de estados (`set_order_status`) y tiempo real en `orders`.
+6. `migrations/20261201120000_chat.sql`: chat comprador ↔ negocio. El nombre del comprador, la fecha y la última actividad las pone el servidor, y activa el tiempo real en `messages`.
 
 Con el CLI de Supabase es lo mismo: `supabase link --project-ref bvhenwmvqkfzlhhewnld`, `supabase db push` y luego `psql` con `seed.sql`.
 

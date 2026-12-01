@@ -57,7 +57,8 @@ export function ProviderCatalog() {
             <Link to={`/proveedor/catalogo/${p.id}`} className="list-row-main">
               <strong className="t-label-lg">{p.name}</strong>
               <span className="t-body-sm muted">
-                {p.optionName}: {p.variants.map((v) => `${v.label} ${money(v.price)}`).join(' · ')}
+                {p.optionName}:{' '}
+                {p.variants.map((v) => `${v.label} ${money(v.price)}${v.oldPrice ? ` (antes ${money(v.oldPrice)})` : ''}`).join(' · ')}
               </span>
             </Link>
             <Switch
@@ -83,7 +84,7 @@ const emptyProduct = () => ({
   description: '',
   image: null,
   optionName: 'Presentación',
-  variants: [{ id: 'v1', label: '', price: '' }],
+  variants: [{ id: 'v1', label: '', price: '', oldPrice: '' }],
   active: true,
 });
 
@@ -96,11 +97,16 @@ export function ProviderProductEditor() {
   const { showToast } = useApp();
   const isNew = id === 'nuevo';
   const existing = catalog.find((p) => p.id === id);
-  const [draft, setDraft] = useState(() => (isNew ? emptyProduct() : existing && { ...existing, variants: existing.variants.map((v) => ({ ...v })) }));
+  const [draft, setDraft] = useState(() =>
+    isNew ? emptyProduct() : existing && { ...existing, variants: existing.variants.map((v) => ({ ...v, oldPrice: v.oldPrice ?? '' })) },
+  );
   if (!draft) return <Navigate to="/proveedor/catalogo" replace />;
 
   const setVariant = (i, changes) => setDraft({ ...draft, variants: draft.variants.map((v, j) => (j === i ? { ...v, ...changes } : v)) });
-  const valid = draft.name.trim() && draft.optionName.trim() && draft.variants.every((v) => v.label.trim() && Number(v.price) > 0);
+  // El precio anterior es opcional; si se pone, tiene que ser mayor que el precio actual (así lo exige también la base).
+  const badPromo = (v) => v.oldPrice !== '' && v.oldPrice != null && Number(v.oldPrice) <= Number(v.price);
+  const valid =
+    draft.name.trim() && draft.optionName.trim() && draft.variants.every((v) => v.label.trim() && Number(v.price) > 0 && !badPromo(v));
 
   const save = async (e) => {
     e.preventDefault();
@@ -137,6 +143,9 @@ export function ProviderProductEditor() {
               <p className="t-body-sm muted">
                 Cada opción tiene un precio cerrado. No hay venta por peso variable: publica presentaciones como “500 g” o “1 kg”.
               </p>
+              <p className="t-body-sm muted">
+                Para ponerlo en oferta, escribe el precio de antes: el producto aparece en las promociones del día con su descuento.
+              </p>
             </div>
             <Field label="Nombre de la opción" hint="Ej.: Presentación, Tipo de corte, Talla">
               <input className="input" value={draft.optionName} onChange={(e) => setDraft({ ...draft, optionName: e.target.value })} required />
@@ -165,13 +174,31 @@ export function ProviderProductEditor() {
                   >
                     <Trash2 size={18} />
                   </button>
+                  <span className="variant-old-label t-body-sm muted">Precio antes (solo si está en oferta)</span>
+                  <div className="input-money">
+                    <span>$</span>
+                    <input
+                      className={`input ${badPromo(v) ? 'input-error' : ''}`}
+                      inputMode="numeric"
+                      placeholder="Opcional"
+                      value={v.oldPrice ?? ''}
+                      onChange={(e) => setVariant(i, { oldPrice: e.target.value.replace(/\D/g, '') })}
+                      aria-label={`Precio antes de la oferta, opción ${i + 1}`}
+                      aria-invalid={badPromo(v)}
+                    />
+                  </div>
+                  {badPromo(v) && (
+                    <p className="variant-old-error form-error t-body-sm" role="alert">
+                      El precio antes tiene que ser mayor que el precio de ahora.
+                    </p>
+                  )}
                 </div>
               ))}
             </div>
             <button
               type="button"
               className="btn btn-ghost btn-sm"
-              onClick={() => setDraft({ ...draft, variants: [...draft.variants, { id: `v${Date.now()}`, label: '', price: '' }] })}
+              onClick={() => setDraft({ ...draft, variants: [...draft.variants, { id: `v${Date.now()}`, label: '', price: '', oldPrice: '' }] })}
             >
               <Plus size={16} /> Agregar opción
             </button>

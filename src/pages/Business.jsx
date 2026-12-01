@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ChevronLeft, Clock, MapPin, MessageCircle, Phone, Truck } from 'lucide-react';
 import { useCatalog } from '../state/Catalog';
-import { useApp } from '../state/AppState';
+import { useStartChat } from '../state/useStartChat';
 import { Img, OpenStatus, PageLoader, ProductCard, VerifiedBadge } from '../components/ui';
 import { StoryViewer } from '../components/Stories';
 
 export default function Business() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { openConversation } = useApp();
+  const [startChat, opening] = useStartChat();
   const { getBusiness, getCategory, isRequestOnly, productsOf, stories, loading } = useCatalog();
   const [storyOpen, setStoryOpen] = useState(false);
   const business = getBusiness(id);
@@ -21,7 +21,7 @@ export default function Business() {
   const requestOnly = isRequestOnly(business);
   const businessStories = stories.filter((s) => s.businessId === business.id);
 
-  const chat = () => navigate(`/chat/${openConversation(business.id)}`);
+  const chat = () => startChat(business.id);
 
   return (
     <div className="page business-page">
@@ -71,7 +71,7 @@ export default function Business() {
           </li>
         </ul>
         <div className="business-actions">
-          <button className={`btn ${requestOnly ? 'btn-primary' : 'btn-secondary'}`} onClick={chat}>
+          <button className={`btn ${requestOnly ? 'btn-primary' : 'btn-secondary'}`} onClick={chat} disabled={opening}>
             <MessageCircle size={18} /> {requestOnly ? 'Escribir para reservar o cotizar' : 'Escribir al negocio'}
           </button>
         </div>

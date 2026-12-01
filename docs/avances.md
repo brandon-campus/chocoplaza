@@ -81,3 +81,13 @@ A continuación, se detalla el progreso realizado en la construcción del fronte
 * Empleos lee las vacantes reales (visibles para PRO); el botón "Avanzar estado" y el selector de roles quedan solo para la demo.
 * Panel del administrador con datos reales (`src/panels/admin/AdminReal.jsx`): indicadores, verificación de negocios y domiciliarios, planes, suspensiones, pedidos, liquidaciones y moderación de historias.
 * El checkout sigue siendo un pago simulado, avisado en pantalla, hasta la fase 5.
+
+## 10. Pedidos probados, publicación y chat real (1 dic 2026)
+* **Pedidos:** la migración de pedidos y estados está aplicada. Dos pedidos reales recorrieron todo el flujo (pagado → en preparación → listo → asignado → en camino → entregado) con comprador, negocio y domiciliario, con pago simulado y puntos acreditados.
+* **Repositorio y publicación:** código en GitHub (`brandon-campus/chocoplaza`, rama `main`) y app publicada en https://choco-plaza.vercel.app/.
+* **Chat comprador ↔ negocio en Supabase (fase 7):** las conversaciones y los mensajes se guardan en la base y llegan en tiempo real a las dos partes, con contador de no leídos. Se abre desde el perfil del negocio, el producto (hotelería y servicios), el pedido y las ofertas de empleo. Sin sesión, lleva a ingresar y vuelve a la misma pantalla. Solo las cuentas de comprador pueden iniciar una conversación.
+* **Probado en la base:** el comprador crea la conversación y escribe; el negocio ve el mensaje como no leído, responde y lo marca leído; un negocio no puede abrir conversaciones y una cuenta ajena no ve ni escribe mensajes.
+* **Pendiente del chat:** envío de imágenes, ligar la conversación a un pedido concreto y notificación push al negocio (hoy el aviso es el contador dentro de la app).
+* **Pendiente de configuración:** en Supabase → Authentication → URL Configuration, poner `https://choco-plaza.vercel.app` como Site URL y agregar `https://choco-plaza.vercel.app/ingresar` a las Redirect URLs; activar la protección de contraseñas filtradas.
+* **Panel del negocio con datos reales:** "Ventas de hoy" y "Pedidos de hoy" se calculan con los pedidos pagados del día (sin cancelados ni reembolsados); el editor de productos permite poner un "precio antes" opcional por opción, que pone el producto en las promociones del día con su descuento (la base rechaza un precio antes menor o igual al actual); al abrir una historia, cada comprador suma una vista (una por historia), y el negocio ve el total. "Visitas al perfil" sigue pendiente.
+* **Pendiente:** el historial de migraciones de Supabase está vacío (el esquema se aplicó a mano); hay que marcarlas como aplicadas con `supabase migration repair` antes de usar `supabase db push`.

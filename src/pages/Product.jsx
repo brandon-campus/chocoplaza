@@ -4,12 +4,14 @@ import { ChevronLeft, ChevronRight, MessageCircle } from 'lucide-react';
 import { useCatalog } from '../state/Catalog';
 import { money } from '../lib/format';
 import { useApp } from '../state/AppState';
+import { useStartChat } from '../state/useStartChat';
 import { Img, OpenStatus, PageLoader, QtyStepper, VerifiedBadge } from '../components/ui';
 
 export default function Product() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addToCart, showToast, openConversation, sendMessage } = useApp();
+  const { addToCart, showToast } = useApp();
+  const [startChat, opening] = useStartChat();
   const { getBusiness, getProduct, isRequestOnly, loading } = useCatalog();
   const product = getProduct(id);
   const [chosenVariant, setVariantId] = useState(null);
@@ -29,11 +31,7 @@ export default function Product() {
     navigate(-1);
   };
 
-  const request = () => {
-    const convId = openConversation(business.id);
-    sendMessage(convId, `Hola, me interesa: ${product.name}. ¿Qué disponibilidad tienen?`);
-    navigate(`/chat/${convId}`);
-  };
+  const request = () => startChat(business.id, `Hola, me interesa: ${product.name}. ¿Qué disponibilidad tienen?`);
 
   return (
     <div className="page product-page">
@@ -105,7 +103,7 @@ export default function Product() {
 
       <div className="action-bar">
         {requestOnly ? (
-          <button className="btn btn-primary btn-block" onClick={request}>
+          <button className="btn btn-primary btn-block" onClick={request} disabled={opening}>
             <MessageCircle size={18} /> Solicitar por chat
           </button>
         ) : (

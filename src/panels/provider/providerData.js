@@ -134,7 +134,7 @@ export async function saveProduct(businessId, draft, original) {
     if (error) return { error: 'No pudimos quitar una opción.' };
   }
   for (const [i, v] of draft.variants.entries()) {
-    const row = { label: v.label.trim(), price: Number(v.price), sort: i };
+    const row = { label: v.label.trim(), price: Number(v.price), old_price: v.oldPrice ? Number(v.oldPrice) : null, sort: i };
     const { error } = isUuid(v.id)
       ? await supabase.from('product_variants').update(row).eq('id', v.id)
       : await supabase.from('product_variants').insert({ ...row, product_id: productId });

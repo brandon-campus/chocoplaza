@@ -2,9 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { useCatalog } from '../state/Catalog';
+import { useAuth } from '../auth/AuthProvider';
+import { supabase } from '../lib/supabase';
 import { Img } from './ui';
 
 const STORY_MS = 5000;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function StoriesRow({ stories }) {
   const { getBusiness } = useCatalog();
@@ -31,6 +34,7 @@ export function StoriesRow({ stories }) {
 
 export function StoryViewer({ stories, startIndex = 0, onClose }) {
   const { getBusiness } = useCatalog();
+  const { profile } = useAuth();
   const [index, setIndex] = useState(startIndex);
   const navigate = useNavigate();
   const story = stories[index];
@@ -46,6 +50,17 @@ export function StoryViewer({ stories, startIndex = 0, onClose }) {
     const t = setTimeout(next, STORY_MS);
     return () => clearTimeout(t);
   }, [next]);
+
+  // Registra la vista para el contador del negocio: una por comprador y por historia.
+  // Las historias de la demo no tienen uuid y no se registran.
+  const viewerId = profile?.role === 'comprador' ? profile.id : null;
+  useEffect(() => {
+    if (!viewerId || !UUID.test(story.id)) return;
+    supabase
+      .from('story_views')
+      .upsert({ story_id: story.id, viewer_id: viewerId }, { onConflict: 'story_id,viewer_id', ignoreDuplicates: true })
+      .then(() => {});
+  }, [story.id, viewerId]);
 
   useEffect(() => {
     const onKey = (e) => {

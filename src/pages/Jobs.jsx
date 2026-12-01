@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Briefcase, Clock, Crown, Lock } from 'lucide-react';
 import { jobs as demoJobs } from '../data/mock';
 import { DEMO_MODE, supabase } from '../lib/supabase';
 import { useCatalog } from '../state/Catalog';
 import { useApp } from '../state/AppState';
+import { useStartChat } from '../state/useStartChat';
 import { PageHeader, PageLoader } from '../components/ui';
 
 const daysAgo = (iso) => {
@@ -13,9 +13,9 @@ const daysAgo = (iso) => {
 };
 
 export default function Jobs() {
-  const { pro, setPro, isRealUser, openConversation, sendMessage } = useApp();
+  const { pro, setPro, isRealUser } = useApp();
   const { getBusiness } = useCatalog();
-  const navigate = useNavigate();
+  const [startChat, opening] = useStartChat();
   const useDemoData = DEMO_MODE && !isRealUser;
   const [realJobs, setRealJobs] = useState(null);
 
@@ -44,11 +44,8 @@ export default function Jobs() {
 
   const jobs = useDemoData ? demoJobs : realJobs;
 
-  const apply = (job) => {
-    const convId = openConversation(job.businessId);
-    sendMessage(convId, `Hola, vi la vacante de ${job.title} en Choco Plaza y me interesa. ¿Cómo puedo postularme?`);
-    navigate(`/chat/${convId}`);
-  };
+  const apply = (job) =>
+    startChat(job.businessId, `Hola, vi la vacante de ${job.title} en Choco Plaza y me interesa. ¿Cómo puedo postularme?`);
 
   return (
     <div className="page">
@@ -107,7 +104,7 @@ export default function Jobs() {
                   </span>
                 </div>
                 {pro && (
-                  <button className="btn btn-secondary btn-sm" onClick={() => apply(job)}>
+                  <button className="btn btn-secondary btn-sm" onClick={() => apply(job)} disabled={opening}>
                     Me interesa
                   </button>
                 )}

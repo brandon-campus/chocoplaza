@@ -25,7 +25,9 @@ import {
 import { useAuth } from '../../auth/AuthProvider';
 import { uploadBusinessImage } from '../../lib/storage';
 import { useApp } from '../../state/AppState';
+import { useConversations } from '../../state/chat';
 import PanelLayout from '../PanelLayout';
+import { orderSubtotal } from '../orderMath';
 import * as db from './providerData';
 
 const ProviderContext = createContext(null);
@@ -36,6 +38,8 @@ export function useProvider() {
 }
 
 const PLAN_NAMES = { premium: 'Premium', medio: 'Medio', basico: 'Básico' };
+const NOT_SALES = ['pendiente_pago', 'cancelado', 'reembolsado'];
+const isToday = (iso) => new Date(iso).toDateString() === new Date().toDateString();
 
 /**
  * Raíz del panel del negocio.
@@ -76,7 +80,12 @@ export default function ProviderRoot() {
     reload();
   }, [reload]);
 
-  const { business, catalog, stories, jobs, payouts, conversations } = state;
+  const { business, catalog, stories, jobs, payouts } = state;
+
+  // Chat: con cuenta real vive en Supabase con tiempo real (fase 7); en la demo, en memoria.
+  const chat = useConversations(ownerId, isReal);
+  const { send: chatSend, markRead: chatMarkRead } = chat;
+  const conversations = isReal ? chat.conversations : state.conversations;
 
   // ---------- Acciones (devuelven { error } si algo falla) ----------
   const uploadImage = async (file, folder) => {
@@ -110,7 +119,10 @@ export default function ProviderRoot() {
       await reload();
       return {};
     }
-    const clean = { ...draft, variants: draft.variants.map((v) => ({ ...v, price: Number(v.price) })) };
+    const clean = {
+      ...draft,
+      variants: draft.variants.map((v) => ({ ...v, price: Number(v.price), oldPrice: v.oldPrice ? Number(v.oldPrice) : undefined })),
+    };
     patch({ catalog: original ? catalog.map((p) => (p.id === clean.id ? clean : p)) : [...catalog, clean] });
     return {};
   };
@@ -166,8 +178,9 @@ export default function ProviderRoot() {
     return {};
   };
 
-  // Chat: en la demo se responde en memoria; con cuenta real se conecta en la fase 7.
-  const sendMessage = (conversationId, text) =>
+  /** Responde a un cliente. Devuelve {} o { error }. */
+  const sendMessage = async (conversationId, text) => {
+    if (isReal) return chatSend(conversationId, text);
     patch({
       conversations: conversations.map((c) =>
         c.id === conversationId
@@ -175,8 +188,12 @@ export default function ProviderRoot() {
           : c,
       ),
     });
-  const markRead = (conversationId) =>
+    return {};
+  };
+  const markRead = (conversationId) => {
+    if (isReal) return chatMarkRead(conversationId);
     patch({ conversations: conversations.map((c) => (c.id === conversationId && c.unread ? { ...c, unread: 0 } : c)) });
+  };
 
   if (state.loading || state.error) {
     return (
@@ -191,8 +208,15 @@ export default function ProviderRoot() {
   const newOrders = myOrders.filter((o) => o.status === 'pagado').length;
   const unread = conversations.reduce((s, c) => s + c.unread, 0);
 
+  // Pedidos de hoy que cuentan como venta: pagados y no cancelados ni reembolsados.
+  const todayOrders = isReal ? myOrders.filter((o) => isToday(o.createdAtIso) && !NOT_SALES.includes(o.status)) : [];
   const stats = isReal
-    ? { salesToday: 0, ordersToday: 0, storyViews: stories.reduce((s, x) => s + x.views, 0), profileVisits: null }
+    ? {
+        salesToday: todayOrders.reduce((s, o) => s + orderSubtotal(o), 0),
+        ordersToday: todayOrders.length,
+        storyViews: stories.reduce((s, x) => s + x.views, 0),
+        profileVisits: null,
+      }
     : providerStats;
 
   const nav = [
@@ -218,6 +242,7 @@ export default function ProviderRoot() {
     jobs,
     payouts,
     conversations,
+    chatLoaded: isReal ? chat.loaded : true,
     myOrders,
     stats,
     nav,
