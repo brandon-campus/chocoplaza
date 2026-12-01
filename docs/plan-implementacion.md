@@ -51,7 +51,7 @@ Una sola app con rutas por rol y carga diferida, en vez de cuatro apps:
 
 ```
 /                 comprador (público + cuenta)
-/negocio/*        panel del proveedor
+/proveedor/*      panel del proveedor (/negocio/:id es el perfil público del negocio)
 /domiciliario/*   app del domiciliario
 /admin/*          panel de administración (solo escritorio)
 ```

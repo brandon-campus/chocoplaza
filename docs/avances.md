@@ -42,3 +42,42 @@ A continuación, se detalla el progreso realizado en la construcción del fronte
   6. *Emprendedores Locales* (Retratos cálidos y profesionales).
   7. *Vive el Río Atrato* (Fotografía cinemática de un bote tradicional durante la "golden hour").
 * **Integración Local:** Estas imágenes fueron exportadas e insertadas de forma local en la ruta `/src/assets`, garantizando que la aplicación cargue los recursos multimedia de forma robusta e independiente de redes externas de prueba.
+
+## 5. Fase 1 del plan: prototipo del comprador alineado con el documento maestro (11 nov 2026)
+* **Alcance corregido:** cuatro categorías (Alimentación, Comercio general, Hotelería, Servicios profesionales); historias de los negocios en lugar de historias culturales; se quitaron "El Pulso del Territorio", el resumen con métricas de la plataforma, vuelos, rutas fluviales, trámites y movilidad.
+* **Mobile-first:** barra superior y navegación inferior en celular; barra lateral de 280 px solo en escritorio.
+* **Recorrido completo con datos de ejemplo:** inicio, categoría, búsqueda, perfil del negocio, producto con opciones de precio cerrado, carrito (un pedido por negocio), checkout con métodos de pago colombianos, confirmación, mis pedidos con línea de tiempo y domiciliario, chat con negocios, ofertas de empleo (solo PRO), mi cuenta con puntos y PRO.
+* **Hotelería y servicios:** sin carrito; se solicita por chat.
+* **Asistente Choco:** panel accesible desde todas las pantallas, que busca en el catálogo de demostración y muestra tarjetas de negocios, productos y pedidos.
+* **Sistema de diseño:** tokens unificados en `src/styles/tokens.css`; DESIGN.md alineado con el documento maestro. El texto sobre el verde es teal oscuro para cumplir contraste AA.
+* **Pendiente:** comprimir las fotos locales (~1 MB cada una) y publicar el prototipo en una URL.
+
+## 6. Fase 2 del plan: prototipos de negocio, domiciliario y administrador (11 nov 2026)
+* **Selector de roles (`/demo`):** permite pasar entre los cuatro roles. En la plataforma real son cuentas separadas.
+* **Roles conectados en la demo:** un pedido hecho por el comprador le llega al negocio; el negocio lo acepta y lo marca listo; el domiciliario lo acepta, lo recoge y lo entrega; el comprador ve cada cambio en su línea de tiempo y el admin lo ve en la vista global.
+* **Negocio (`/proveedor`, celular y escritorio):** resumen con interruptor de abierto/cerrado, pedidos (aceptar, rechazar con reembolso, marcar listo, desglose de comisión), catálogo con editor de opciones y precios cerrados y límite por plan, mi negocio, historias con vistas, mensajes, ofertas laborales, pagos y liquidaciones, mi plan, configuración.
+* **Domiciliario (`/domiciliario`, solo celular):** disponible / no disponible, pedidos ofrecidos, aceptar o rechazar, entrega en dos pasos (recoger y entregar) con enlaces a Google Maps y llamada, historial y ganancias.
+* **Administrador (`/admin`, solo escritorio):** resumen con indicadores, gráfico de pedidos por día, alertas y uso del asistente Choco; verificación de negocios y domiciliarios; planes y suspensiones; pedidos globales con reasignación de domiciliario; liquidaciones por negocio y conciliación; promociones del día e historias destacadas u ocultas.
+* **Valores de ejemplo a confirmar con el cliente:** comisión 10 %, domicilio $4.000, límites de 10 y 50 productos para los planes Básico y Medio, ciclo de liquidación semanal y pago al domiciliario.
+
+## 7. Fase 3 del plan: fundaciones técnicas (11 nov 2026, en curso)
+* **Esquema de base de datos** en `supabase/migrations/`: 24 tablas del modelo de datos, RLS en todas, funciones auxiliares de rol, triggers que protegen los campos que solo cambia el admin, límite de productos por plan validado en la base, alta automática de perfil, negocio o domiciliario al registrarse, y buckets `media` y `avatars`.
+* **Seed de demostración** (`supabase/seed.sql`), generado desde los datos del prototipo.
+* **Autenticación por correo y contraseña** con Supabase: registro por rol (comprador, negocio, domiciliario), ingreso, guard por rol, pantalla "en revisión" para negocios y domiciliarios sin verificar, cierre de sesión.
+* **Modo demo** (`VITE_DEMO_MODE`): con `true` el prototipo se ve sin cuentas; con `false` cada área exige su rol.
+* **TypeScript** gradual (archivos nuevos en TS), **PWA** instalable con caché de imágenes y **`vercel.json`** listo para el deploy.
+* **Pendiente:** aplicar el SQL en el proyecto de Supabase (el conector MCP no tiene acceso a ese proyecto), correr `scripts/verificar-rls.mjs`, publicar en Vercel y generar los tipos de la base.
+
+## 8. Datos reales por cuenta y fase 4 del catálogo (24 nov 2026)
+* **Esquema y seguridad:** migración de funciones privadas e índices aplicada; quedan 2 avisos esperados (`order_courier`, intencional, y la protección de contraseñas filtradas, que se activa en el panel de Auth).
+* **Cuentas reales sin datos de ejemplo:** comprador (puntos, direcciones, PRO, pedidos y chat propios), negocio (perfil, portada, catálogo con fotos, historias y vacantes en Supabase, con primeros pasos) y domiciliario (nombre y disponibilidad en Supabase).
+* **Guard:** el modo demo solo aplica sin sesión; con sesión siempre se exigen rol y verificación.
+* **Catálogo del comprador desde Supabase** (`src/state/Catalog.jsx`): inicio, categorías, búsqueda, perfil del negocio, producto, carrito y asistente Choco leen los negocios verificados, productos e historias reales.
+* **Pendiente fase 4:** búsqueda de texto completo en la base (hoy se filtra en el navegador, suficiente para el piloto), galería de fotos del negocio y horarios estructurados para calcular "abierto ahora".
+
+## 9. Modo real para pruebas (24 nov 2026)
+* `VITE_DEMO_MODE=false` en `.env.local`: ningún dato de ejemplo aparece. Sin sesión, la app muestra el catálogo real y botones para ingresar.
+* Borrados de la base los 14 negocios y 25 productos del seed (se pueden recargar con `supabase/seed.sql`). Quedan solo negocios reales.
+* Empleos lee las vacantes reales (visibles para PRO); el botón "Avanzar estado" y el selector de roles quedan solo para la demo.
+* Panel del administrador con datos reales (`src/panels/admin/AdminReal.jsx`): indicadores, verificación de negocios y domiciliarios, planes, suspensiones, pedidos, liquidaciones y moderación de historias.
+* El checkout sigue siendo un pago simulado, avisado en pantalla, hasta la fase 5.
