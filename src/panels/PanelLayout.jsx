@@ -4,6 +4,7 @@ import { CheckCircle2, LogOut, Monitor, Repeat } from 'lucide-react';
 import { useApp } from '../state/AppState';
 import { useAuth } from '../auth/AuthProvider';
 import { DEMO_MODE } from '../lib/supabase';
+import { usePrivatePage } from '../lib/seo';
 
 /**
  * Layout de los paneles de negocio, domiciliario y administrador.
@@ -12,6 +13,7 @@ import { DEMO_MODE } from '../lib/supabase';
  * - admin: solo escritorio (en celular avisa que se use un computador).
  */
 export default function PanelLayout({ variant, label, nav, mobileNav = nav, user }) {
+  usePrivatePage(label);
   const location = useLocation();
   const { toast } = useApp();
   const { signOut } = useAuth();
@@ -28,7 +30,7 @@ export default function PanelLayout({ variant, label, nav, mobileNav = nav, user
       {showSidebar && (
         <aside className="sidebar">
           <div className="logo panel-logo">
-            <span className="logo-mark">C</span>
+            <span className="logo-mark" aria-hidden="true" />
             <span>
               <span className="logo-text">Choco Plaza</span>
               <small className="panel-label">{label}</small>
@@ -62,7 +64,7 @@ export default function PanelLayout({ variant, label, nav, mobileNav = nav, user
         <header className="topbar panel-topbar">
           <div className="topbar-mobile-brand">
             <div className="logo">
-              <span className="logo-mark">C</span>
+              <span className="logo-mark" aria-hidden="true" />
               <span>
                 <span className="logo-text">Choco Plaza</span>
                 <small className="panel-label">{label}</small>

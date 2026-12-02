@@ -2,8 +2,10 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Star } from 'lucide-react';
 import { useCatalog } from '../state/Catalog';
 import { useApp } from '../state/AppState';
+import { usePrivatePage } from '../lib/seo';
 
 export default function OrderConfirmed() {
+  usePrivatePage('Pedido confirmado');
   const [params] = useSearchParams();
   const { orders } = useApp();
   const { getBusiness } = useCatalog();

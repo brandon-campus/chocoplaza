@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/generar-sitemap.mjs",
     "build": "vite build",
+    "iconos": "node scripts/generar-iconos.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
@@ -18,6 +20,7 @@
     "react-router-dom": "^7.18.5"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",

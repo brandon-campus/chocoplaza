@@ -22,7 +22,7 @@ const HIDE_FAB = [/^\/carrito/, /^\/checkout/, /^\/producto\//, /^\/chat\/.+/];
 function Logo() {
   return (
     <Link to="/" className="logo" aria-label="Choco Plaza, inicio">
-      <span className="logo-mark">C</span>
+      <span className="logo-mark" aria-hidden="true" />
       <span className="logo-text">Choco Plaza</span>
     </Link>
   );

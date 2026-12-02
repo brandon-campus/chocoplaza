@@ -4,8 +4,10 @@ import { Loader2 } from 'lucide-react';
 import { useAuth } from '../../auth/AuthProvider';
 import { HOME_BY_ROLE } from '../../auth/types';
 import AuthShell from './AuthShell';
+import { useSeo } from '../../lib/seo';
 
 export default function Login() {
+  useSeo({ title: 'Ingresar', description: 'Ingresa a tu cuenta de Choco Plaza para pedir, chatear con los negocios y seguir tus pedidos.', noindex: true });
   const { signIn, session, profile, loading } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();

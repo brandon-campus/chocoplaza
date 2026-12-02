@@ -11,12 +11,14 @@ import { useStartChat } from '../state/useStartChat';
 // Un negocio suspendido sale del catálogo, pero sus pedidos se siguen viendo
 const UNAVAILABLE_BUSINESS = { name: 'Negocio no disponible', cover: null };
 import { EmptyState, Img, PageHeader } from '../components/ui';
+import { usePrivatePage } from '../lib/seo';
 
 const stepLabel = (status) => STATUS_LABELS[status];
 const orderTotal = (o) => o.items.reduce((s, i) => s + i.price * i.qty, 0) + o.deliveryFee;
 const isClosed = (o) => o.status === 'entregado' || o.status === 'cancelado';
 
 export function OrderList() {
+  usePrivatePage('Mis pedidos');
   const { myOrders: orders } = useApp();
   const { getBusiness } = useCatalog();
   const active = orders.filter((o) => !isClosed(o));
@@ -79,6 +81,7 @@ export function OrderList() {
 }
 
 export function OrderDetail() {
+  usePrivatePage('Detalle del pedido');
   const { id } = useParams();
   const { myOrders, advanceOrder } = useApp();
   const { getBusiness, getProduct } = useCatalog();

@@ -3,6 +3,7 @@ import { Bot, Search } from 'lucide-react';
 import { useCatalog } from '../state/Catalog';
 import { normalize } from '../lib/format';
 import { useApp } from '../state/AppState';
+import { useSeo } from '../lib/seo';
 import { BusinessCard, EmptyState, PageHeader, ProductCard, SectionHeader } from '../components/ui';
 
 export default function SearchPage() {
@@ -12,6 +13,11 @@ export default function SearchPage() {
   const q = params.get('q') ?? '';
   const cat = params.get('cat') ?? '';
   const promo = params.get('promo') === '1';
+  useSeo({
+    title: q ? `Resultados para "${q}"` : promo ? 'Promociones del día en Quibdó' : 'Buscar negocios y productos en Quibdó',
+    description: 'Busca negocios, productos y servicios de Quibdó: comida, mercado, ferretería, ropa, hoteles y profesionales.',
+    noindex: Boolean(q),
+  });
 
   const update = (next) => {
     const merged = { q, cat, ...next };

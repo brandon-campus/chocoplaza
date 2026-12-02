@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Bike, ChevronLeft, ChevronRight, Loader2, MailCheck, ShoppingBag, Store } from 'lucide-react';
 import { useAuth, type SignUpInput } from '../../auth/AuthProvider';
 import AuthShell from './AuthShell';
+import { useSeo } from '../../lib/seo';
 
 type RegRole = SignUpInput['role'];
 
@@ -20,6 +21,7 @@ const CATEGORIES = [
 ];
 
 export default function Register() {
+  useSeo({ title: 'Crear cuenta', description: 'Crea tu cuenta en Choco Plaza: compra en los negocios de Quibdó, registra tu negocio para vender en línea o trabaja como domiciliario.' });
   const { signUp } = useAuth();
   const navigate = useNavigate();
   const [role, setRole] = useState<RegRole | null>(null);

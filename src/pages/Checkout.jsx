@@ -6,6 +6,7 @@ import { useCatalog } from '../state/Catalog';
 import { money } from '../lib/format';
 import { useApp } from '../state/AppState';
 import { PageHeader } from '../components/ui';
+import { usePrivatePage } from '../lib/seo';
 
 const METHODS = [
   { id: 'PSE', label: 'PSE', hint: 'Débito desde tu cuenta bancaria', icon: Building2 },
@@ -16,6 +17,7 @@ const METHODS = [
 ];
 
 export default function Checkout() {
+  usePrivatePage('Confirmar pedido');
   const { cartGroups, cartTotal, user, placeOrder } = useApp();
   const { getBusiness } = useCatalog();
   const navigate = useNavigate();

@@ -1,6 +1,7 @@
 import { Link, Navigate } from 'react-router-dom';
 import { DEMO_MODE } from '../lib/supabase';
 import { Bike, ChevronRight, ShieldCheck, ShoppingBag, Store } from 'lucide-react';
+import { usePrivatePage } from '../lib/seo';
 
 const ROLES = [
   { to: '/', icon: ShoppingBag, title: 'Comprador', text: 'Isabel Mena compra en los negocios de Quibdó.', device: 'Celular y computador' },
@@ -10,13 +11,14 @@ const ROLES = [
 ];
 
 export default function DemoRoles() {
+  usePrivatePage('Demo');
   // El selector de roles es solo para el prototipo
   if (!DEMO_MODE) return <Navigate to="/" replace />;
   return (
     <div className="demo-roles">
       <div className="demo-roles-inner">
         <div className="logo">
-          <span className="logo-mark">C</span>
+          <span className="logo-mark" aria-hidden="true" />
           <span className="logo-text">Choco Plaza</span>
         </div>
         <h1 className="t-headline-lg">Prototipo: elige un rol</h1>

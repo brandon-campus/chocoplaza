@@ -6,7 +6,7 @@ export default function AuthShell({ title, subtitle, children }: { title: string
     <div className="auth-screen">
       <div className="auth-card">
         <Link to="/" className="logo" aria-label="Choco Plaza, inicio">
-          <span className="logo-mark">C</span>
+          <span className="logo-mark" aria-hidden="true" />
           <span className="logo-text">Choco Plaza</span>
         </Link>
         <div>

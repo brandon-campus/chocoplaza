@@ -6,6 +6,36 @@ import { money } from '../lib/format';
 import { useApp } from '../state/AppState';
 import { useStartChat } from '../state/useStartChat';
 import { Img, OpenStatus, PageLoader, QtyStepper, VerifiedBadge } from '../components/ui';
+import { SITE_URL, useSeo } from '../lib/seo';
+
+function productSeo(p, b) {
+  if (!p || !b) return { noindex: true };
+  const prices = p.variants ? p.variants.map((v) => v.price) : [p.price];
+  const low = Math.min(...prices);
+  return {
+    title: `${p.name} en ${b.name}, Quibdó`,
+    description: `${p.name} ${p.from ? 'desde ' : ''}${money(low)} en ${b.name} (${b.zone ? `${b.zone}, ` : ''}Quibdó). ${p.description ?? ''}`,
+    image: p.image,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: p.name,
+      description: p.description || undefined,
+      image: p.image || undefined,
+      url: `${SITE_URL}/producto/${p.id}`,
+      brand: { '@type': 'Brand', name: b.name },
+      offers: {
+        '@type': 'AggregateOffer',
+        priceCurrency: 'COP',
+        lowPrice: low,
+        highPrice: Math.max(...prices),
+        offerCount: prices.length,
+        availability: b.open ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        seller: { '@type': 'Organization', name: b.name, url: `${SITE_URL}/negocio/${b.id}` },
+      },
+    },
+  };
+}
 
 export default function Product() {
   const { id } = useParams();
@@ -16,6 +46,7 @@ export default function Product() {
   const product = getProduct(id);
   const [chosenVariant, setVariantId] = useState(null);
   const [qty, setQty] = useState(1);
+  useSeo(productSeo(product, product ? getBusiness(product.businessId) : undefined));
   if (loading && !product) return <PageLoader />;
   if (!product) return <Navigate to="/" replace />;
 

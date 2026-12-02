@@ -23,3 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 .env.test
+
+# Se generan en cada build (scripts/generar-sitemap.mjs)
+public/sitemap.xml
+public/robots.txt

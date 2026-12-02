@@ -5,6 +5,40 @@ import { useCatalog } from '../state/Catalog';
 import { useStartChat } from '../state/useStartChat';
 import { Img, OpenStatus, PageLoader, ProductCard, VerifiedBadge } from '../components/ui';
 import { StoryViewer } from '../components/Stories';
+import { SITE_URL, useSeo } from '../lib/seo';
+
+// Tipo de schema.org según la categoría y el rubro del negocio
+function schemaType(b) {
+  if (b.category === 'hoteleria') return 'Hotel';
+  if (b.category === 'servicios') return 'ProfessionalService';
+  if (b.category === 'alimentacion') return /restaurante|comida|almuerzo/i.test(b.sub ?? '') ? 'Restaurant' : 'GroceryStore';
+  return 'Store';
+}
+
+function businessSeo(b) {
+  if (!b) return { noindex: true };
+  return {
+    title: `${b.name}: ${b.sub} en ${b.zone ? `${b.zone}, ` : ''}Quibdó`,
+    description: `${b.name}, ${(b.sub ?? '').toLowerCase()} en ${b.zone ? `${b.zone}, ` : ''}Quibdó. ${b.description ?? ''}`,
+    image: b.cover,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': schemaType(b),
+      name: b.name,
+      description: b.description || undefined,
+      image: b.cover || undefined,
+      url: `${SITE_URL}/negocio/${b.id}`,
+      telephone: b.phone || undefined,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: b.address || undefined,
+        addressLocality: 'Quibdó',
+        addressRegion: 'Chocó',
+        addressCountry: 'CO',
+      },
+    },
+  };
+}
 
 export default function Business() {
   const { id } = useParams();
@@ -13,6 +47,7 @@ export default function Business() {
   const { getBusiness, getCategory, isRequestOnly, productsOf, stories, loading } = useCatalog();
   const [storyOpen, setStoryOpen] = useState(false);
   const business = getBusiness(id);
+  useSeo(businessSeo(business));
   if (loading && !business) return <PageLoader />;
   if (!business) return <Navigate to="/" replace />;
 

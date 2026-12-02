@@ -4,6 +4,7 @@ import { MessageCircle, Send, UserRound } from 'lucide-react';
 import { useCatalog } from '../state/Catalog';
 import { useApp } from '../state/AppState';
 import { EmptyState, Img, PageHeader, PageLoader, VerifiedBadge } from '../components/ui';
+import { usePrivatePage } from '../lib/seo';
 
 /** Datos del negocio de la conversación: del catálogo si está publicado, si no los copiados en la conversación. */
 function useChatBusiness(conversation) {
@@ -41,6 +42,7 @@ function ChatRow({ conversation: c }) {
 }
 
 export function ChatList() {
+  usePrivatePage('Mensajes');
   const { conversations, chatLoaded } = useApp();
   const withMessages = conversations.filter((c) => c.messages.length);
 
@@ -63,6 +65,7 @@ export function ChatList() {
 }
 
 export function Conversation() {
+  usePrivatePage('Conversación');
   const { id } = useParams();
   const { conversations, chatLoaded, sendMessage, markRead, showToast } = useApp();
   const [text, setText] = useState('');

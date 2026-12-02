@@ -6,6 +6,7 @@ import { useCatalog } from '../state/Catalog';
 import { useApp } from '../state/AppState';
 import { useStartChat } from '../state/useStartChat';
 import { PageHeader, PageLoader } from '../components/ui';
+import { usePrivatePage } from '../lib/seo';
 
 const daysAgo = (iso) => {
   const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
@@ -13,6 +14,7 @@ const daysAgo = (iso) => {
 };
 
 export default function Jobs() {
+  usePrivatePage('Ofertas de empleo en Quibdó');
   const { pro, setPro, isRealUser } = useApp();
   const { getBusiness } = useCatalog();
   const [startChat, opening] = useStartChat();

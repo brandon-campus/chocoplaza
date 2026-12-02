@@ -8,8 +8,10 @@ import { useApp } from '../state/AppState';
 import { BusinessCard, PageLoader, ProductCard, SectionHeader } from '../components/ui';
 import { CATEGORY_ICONS } from '../components/categoryIcons';
 import { StoriesRow } from '../components/Stories';
+import { useSeo } from '../lib/seo';
 
 export default function Home() {
+  useSeo();
   const { user, pro } = useApp();
   const { businesses, categories, products, sortByPlan, stories, loading, error } = useCatalog();
   const navigate = useNavigate();

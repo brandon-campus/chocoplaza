@@ -3,6 +3,7 @@ import { Navigate, useParams } from 'react-router-dom';
 import { MessageCircle } from 'lucide-react';
 import { useCatalog } from '../state/Catalog';
 import { BusinessCard, PageHeader, PageLoader } from '../components/ui';
+import { useSeo } from '../lib/seo';
 
 export default function Category() {
   const { slug } = useParams();
@@ -10,6 +11,16 @@ export default function Category() {
   const category = getCategory(slug);
   const [sub, setSub] = useState('Todos');
   const [onlyOpen, setOnlyOpen] = useState(false);
+  useSeo(
+    category
+      ? {
+          title: `${category.name} en Quibdó`,
+          description: `${category.description}. Encuentra ${category.name.toLowerCase()} en Quibdó, ${
+            category.checkout ? 'pide a domicilio y paga en línea' : 'consulta precios y coordina por chat'
+          } en Choco Plaza.`,
+        }
+      : { noindex: true },
+  );
   if (loading && !category) return <PageLoader />;
   if (!category) return <Navigate to="/" replace />;
 

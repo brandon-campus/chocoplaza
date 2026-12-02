@@ -6,10 +6,12 @@ import { DEMO_MODE } from '../lib/supabase';
 import { useApp } from '../state/AppState';
 import { Avatar, PageHeader } from '../components/ui';
 import AddressForm from '../components/AddressForm';
+import { usePrivatePage } from '../lib/seo';
 
 const PRO_BENEFITS = ['Descuentos exclusivos', 'Prioridad en horas de mucha demanda', 'Acceso a las ofertas de empleo'];
 
 export default function Account() {
+  usePrivatePage('Mi cuenta');
   const { user, isRealUser, pro, setPro, showToast } = useApp();
   const { signOut } = useAuth();
   const navigate = useNavigate();

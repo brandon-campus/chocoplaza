@@ -195,14 +195,8 @@ fieldset {
 .logo-mark {
   width: 34px;
   height: 34px;
-  border-radius: var(--radius-pill);
-  background: var(--primary);
-  color: var(--on-primary);
-  font-weight: 800;
-  font-size: 18px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  background: url('/logo-mark.svg') center / contain no-repeat;
+  display: inline-block;
   flex-shrink: 0;
 }
 .logo-text { font-weight: 800; font-size: 17px; letter-spacing: -0.01em; white-space: nowrap; }

@@ -4,8 +4,10 @@ import { useCatalog } from '../state/Catalog';
 import { money } from '../lib/format';
 import { useApp } from '../state/AppState';
 import { EmptyState, Img, PageHeader, QtyStepper } from '../components/ui';
+import { usePrivatePage } from '../lib/seo';
 
 export default function Cart() {
+  usePrivatePage('Carrito');
   const { cartGroups, cartTotal, setQty } = useApp();
   const { getBusiness } = useCatalog();
   const navigate = useNavigate();
