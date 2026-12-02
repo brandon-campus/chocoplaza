@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Bot, ChevronRight, Package, Send, X } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Bot, ChevronRight, LogIn, Package, Send, X } from 'lucide-react';
+import { DEMO_MODE } from '../lib/supabase';
 import { STATUS_LABELS } from '../data/mock';
 import { useCatalog } from '../state/Catalog';
 import { money, normalize } from '../lib/format';
@@ -122,6 +123,9 @@ export default function ChocoAssistant() {
   const { assistantOpen, setAssistantOpen, user, myOrders: orders } = useApp();
   const { profile } = useAuth();
   const withAI = Boolean(profile);
+  // Sin sesión no se conversa: el asistente con IA necesita la cuenta. Solo el modo demo usa la búsqueda local.
+  const canChat = withAI || DEMO_MODE;
+  const { pathname, search } = useLocation();
   const catalog = useCatalog();
   const { getBusiness } = catalog;
   const conversationRef = useRef('');
@@ -200,99 +204,128 @@ export default function ChocoAssistant() {
           </button>
         </header>
 
-        <div className="assistant-messages" ref={listRef} aria-live="polite">
-          {messages.map((m, i) => (
-            <div key={i} className={`bubble-row ${m.from === 'user' ? 'mine' : ''}`}>
-              <div className={`bubble ${m.from === 'user' ? 'bubble-me' : 'bubble-them'}`}>
-                <p className="t-body-md">{m.text}</p>
-              </div>
-              {m.businesses?.map((b) => (
-                <button key={b.id} className="assistant-card" onClick={() => go(`/negocio/${b.id}`)}>
-                  <Img src={b.cover} alt="" />
-                  <div>
-                    <strong className="t-label-lg">
-                      {b.name} {b.verified && <VerifiedBadge compact />}
-                    </strong>
-                    <span className="t-body-sm muted">
-                      {b.sub} · {b.zone}
-                    </span>
-                    <OpenStatus open={b.open} />
-                  </div>
-                  <ChevronRight size={18} className="muted" />
-                </button>
-              ))}
-              {m.products?.map((p) => (
-                <button key={p.id} className="assistant-card" onClick={() => go(`/producto/${p.id}`)}>
-                  <Img src={p.image} alt="" />
-                  <div>
-                    <strong className="t-label-lg">{p.name}</strong>
-                    <span className="t-body-sm muted">{getBusiness(p.businessId).name}</span>
-                    <span className="t-label-md price">{money(p.variants ? p.variants[0].price : p.price)}</span>
-                  </div>
-                  <ChevronRight size={18} className="muted" />
-                </button>
-              ))}
-              {m.orders?.map((o) => (
-                <button key={o.id} className="assistant-card" onClick={() => go(`/pedidos/${o.id}`)}>
-                  <div className="assistant-card-icon">
-                    <Package size={20} />
-                  </div>
-                  <div>
-                    <strong className="t-label-lg">
-                      {o.id} · {getBusiness(o.businessId).name}
-                    </strong>
-                    <span className="t-body-sm muted">{STATUS_LABELS[o.status]}</span>
-                  </div>
-                  <ChevronRight size={18} className="muted" />
-                </button>
-              ))}
-            </div>
-          ))}
-          {typing && (
-            <div className="bubble-row">
-              <div className="bubble bubble-them typing" aria-label="Choco está escribiendo">
-                <span />
-                <span />
-                <span />
+        {!canChat ? (
+          <>
+            <div className="assistant-messages">
+              <div className="bubble-row">
+                <div className="bubble bubble-them">
+                  <p className="t-body-md">
+                    Hola, soy Choco. Te ayudo a encontrar negocios, productos y servicios de Quibdó. Para hablar conmigo,
+                    ingresa a tu cuenta o crea una gratis.
+                  </p>
+                </div>
               </div>
             </div>
-          )}
-        </div>
+            <div className="assistant-login">
+              <Link
+                className="btn btn-primary btn-block"
+                to={`/ingresar?next=${encodeURIComponent(pathname + search)}`}
+                onClick={() => setAssistantOpen(false)}
+              >
+                <LogIn size={18} /> Ingresar
+              </Link>
+              <Link className="btn btn-secondary btn-block" to="/registro" onClick={() => setAssistantOpen(false)}>
+                Crear cuenta gratis
+              </Link>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="assistant-messages" ref={listRef} aria-live="polite">
+              {messages.map((m, i) => (
+                <div key={i} className={`bubble-row ${m.from === 'user' ? 'mine' : ''}`}>
+                  <div className={`bubble ${m.from === 'user' ? 'bubble-me' : 'bubble-them'}`}>
+                    <p className="t-body-md">{m.text}</p>
+                  </div>
+                  {m.businesses?.map((b) => (
+                    <button key={b.id} className="assistant-card" onClick={() => go(`/negocio/${b.id}`)}>
+                      <Img src={b.cover} alt="" />
+                      <div>
+                        <strong className="t-label-lg">
+                          {b.name} {b.verified && <VerifiedBadge compact />}
+                        </strong>
+                        <span className="t-body-sm muted">
+                          {b.sub} · {b.zone}
+                        </span>
+                        <OpenStatus open={b.open} />
+                      </div>
+                      <ChevronRight size={18} className="muted" />
+                    </button>
+                  ))}
+                  {m.products?.map((p) => (
+                    <button key={p.id} className="assistant-card" onClick={() => go(`/producto/${p.id}`)}>
+                      <Img src={p.image} alt="" />
+                      <div>
+                        <strong className="t-label-lg">{p.name}</strong>
+                        <span className="t-body-sm muted">{getBusiness(p.businessId).name}</span>
+                        <span className="t-label-md price">{money(p.variants ? p.variants[0].price : p.price)}</span>
+                      </div>
+                      <ChevronRight size={18} className="muted" />
+                    </button>
+                  ))}
+                  {m.orders?.map((o) => (
+                    <button key={o.id} className="assistant-card" onClick={() => go(`/pedidos/${o.id}`)}>
+                      <div className="assistant-card-icon">
+                        <Package size={20} />
+                      </div>
+                      <div>
+                        <strong className="t-label-lg">
+                          {o.id} · {getBusiness(o.businessId).name}
+                        </strong>
+                        <span className="t-body-sm muted">{STATUS_LABELS[o.status]}</span>
+                      </div>
+                      <ChevronRight size={18} className="muted" />
+                    </button>
+                  ))}
+                </div>
+              ))}
+              {typing && (
+                <div className="bubble-row">
+                  <div className="bubble bubble-them typing" aria-label="Choco está escribiendo">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                </div>
+              )}
+            </div>
 
-        {messages.length === 1 && (
-          <div className="assistant-suggestions">
-            {SUGGESTIONS.map((s) => (
-              <button key={s} className="chip" onClick={() => ask(s)}>
-                {s}
+            {messages.length === 1 && (
+              <div className="assistant-suggestions">
+                {SUGGESTIONS.map((s) => (
+                  <button key={s} className="chip" onClick={() => ask(s)}>
+                    {s}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <form
+              className="composer"
+              onSubmit={(e) => {
+                e.preventDefault();
+                ask(input);
+              }}
+            >
+              <input
+                ref={inputRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                maxLength={500}
+                placeholder="Pregúntale a Choco…"
+                aria-label="Mensaje para Choco"
+              />
+              <button type="submit" className="send-btn" disabled={!input.trim() || typing} aria-label="Enviar">
+                <Send size={18} />
               </button>
-            ))}
-          </div>
+            </form>
+            <p className="assistant-note t-body-sm">
+              {withAI
+                ? 'Choco usa IA y solo responde con lo que hay en Choco Plaza. Revisa precios y horarios en el negocio.'
+                : 'Modo demo: Choco busca en el catálogo sin IA.'}
+            </p>
+          </>
         )}
-
-        <form
-          className="composer"
-          onSubmit={(e) => {
-            e.preventDefault();
-            ask(input);
-          }}
-        >
-          <input
-            ref={inputRef}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            maxLength={500}
-            placeholder="Pregúntale a Choco…"
-            aria-label="Mensaje para Choco"
-          />
-          <button type="submit" className="send-btn" disabled={!input.trim() || typing} aria-label="Enviar">
-            <Send size={18} />
-          </button>
-        </form>
-        <p className="assistant-note t-body-sm">
-          {withAI
-            ? 'Choco usa IA y solo responde con lo que hay en Choco Plaza. Revisa precios y horarios en el negocio.'
-            : 'Inicia sesión para hablar con Choco con IA. Por ahora busca en el catálogo de Choco Plaza.'}
-        </p>
       </section>
     </div>
   );

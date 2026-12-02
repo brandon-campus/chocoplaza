@@ -1215,6 +1215,7 @@ fieldset {
   justify-content: center;
   flex-shrink: 0;
 }
+.assistant-login { display: grid; gap: 8px; padding: 0 16px calc(16px + env(safe-area-inset-bottom)); }
 .assistant-suggestions { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 12px; }
 .assistant-suggestions .chip { min-height: 36px; font-size: 13px; }
 .assistant .composer { margin: 0 12px; box-shadow: var(--shadow-1); }
