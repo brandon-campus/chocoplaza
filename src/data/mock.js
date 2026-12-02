@@ -37,7 +37,7 @@ export const categories = [
   {
     slug: 'alimentacion',
     name: 'Alimentación',
-    description: 'Carnes, mercado, restaurantes y panaderías',
+    description: 'Carnicerías, restaurantes, tiendas de barrio y todo lo que se come',
     icon: 'utensils',
     tone: 'emerald',
     checkout: true,
@@ -45,7 +45,7 @@ export const categories = [
   {
     slug: 'comercio',
     name: 'Comercio general',
-    description: 'Ferreterías, ropa, tiendas y más',
+    description: 'Ferretería, ropa, calzado, belleza y hogar',
     icon: 'store',
     tone: 'amber',
     checkout: true,
@@ -53,7 +53,7 @@ export const categories = [
   {
     slug: 'hoteleria',
     name: 'Hotelería',
-    description: 'Hoteles y hospedajes en Quibdó',
+    description: 'Hoteles, hostales y hospedajes',
     icon: 'bed',
     tone: 'teal',
     checkout: false,
@@ -61,7 +61,7 @@ export const categories = [
   {
     slug: 'servicios',
     name: 'Servicios profesionales',
-    description: 'Oficios, belleza y asesorías',
+    description: 'Abogados, contadores, oficios y servicios a domicilio',
     icon: 'wrench',
     tone: 'sky',
     checkout: false,

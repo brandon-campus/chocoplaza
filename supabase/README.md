@@ -41,11 +41,21 @@ where profile_id = (select id from auth.users where email = 'CORREO');
 
 ## 5. Probar los permisos
 
-Con cuatro cuentas de prueba confirmadas (comprador, negocio verificado, domiciliario y admin) en un archivo `.env.test`:
+- **Con las cuentas del proyecto (recomendado):** pega [`tests/permisos.sql`](tests/permisos.sql) en el SQL Editor y ejecútalo. Se hace pasar por cada cuenta, prueba 34 permisos y deshace todo al final; cada línea del resultado dice OK o FALLA.
+- **Con contraseñas de prueba:** con cuatro cuentas confirmadas (comprador, negocio verificado, domiciliario y admin) en un archivo `.env.test`:
 
 ```
 node --env-file=.env.local --env-file=.env.test scripts/verificar-rls.mjs
 ```
+
+## Migraciones nuevas y tipos
+
+El historial de migraciones de Supabase está alineado con `migrations/` (1 dic 2026). Para una migración nueva:
+
+1. Crea el archivo `migrations/AAAAMMDDHHMMSS_nombre.sql`.
+2. Aplícalo con `supabase db push` (o con el conector de Supabase usando la misma versión que el nombre del archivo).
+3. Regenera los tipos: `npx supabase gen types typescript --project-id bvhenwmvqkfzlhhewnld --schema public > src/lib/database.types.ts`.
+4. Corre `tests/permisos.sql`.
 
 ## 6. Pasar la app a modo real
 

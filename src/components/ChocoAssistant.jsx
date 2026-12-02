@@ -5,10 +5,36 @@ import { STATUS_LABELS } from '../data/mock';
 import { useCatalog } from '../state/Catalog';
 import { money, normalize } from '../lib/format';
 import { useApp } from '../state/AppState';
+import { useAuth } from '../auth/AuthProvider';
 import { Img, OpenStatus, VerifiedBadge } from './ui';
 
-// Prototipo: simula lo que harán las herramientas de solo lectura del asistente real
-// (buscar_negocios, buscar_productos, mis_pedidos). Nunca inventa: solo responde con el catálogo.
+// Con sesión, cada mensaje se envía por POST al webhook de n8n y se muestra la respuesta que
+// devuelve ese mismo webhook. Las preguntas por pedidos se responden aquí con los pedidos propios.
+// Sin sesión queda la búsqueda local en el catálogo.
+const WEBHOOK_URL = import.meta.env.VITE_ASSISTANT_WEBHOOK_URL || 'https://adhereapp.app.n8n.cloud/webhook/choco-plaza-asistente';
+const TIMEOUT_MS = 60000;
+const FAIL = 'Choco no pudo responder ahora. Intenta de nuevo en un momento.';
+
+/** POST al webhook: { message, user_id, conversation_id } → { reply, conversation_id, products, businesses }. */
+async function postToWebhook(body) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: ctrl.signal,
+    });
+    if (!res.ok) return { error: FAIL };
+    const data = await res.json().catch(() => null);
+    return data && typeof data.reply === 'string' ? { data } : { error: FAIL };
+  } catch (e) {
+    return { error: e.name === 'AbortError' ? 'Choco tardó demasiado en responder. Intenta de nuevo.' : FAIL };
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 const SYNONYMS = {
   carne: ['carniceria', 'pulpa', 'churrasco', 'asado', 'cerdo', 'pollo'],
@@ -60,14 +86,19 @@ function search(query, { businesses, products, sortByPlan }) {
   return { businesses: foundBusinesses, products: foundProducts };
 }
 
+function asksForOrders(text) {
+  const words = normalize(text).split(/[^a-z0-9ñ]+/);
+  return words.some((w) => ORDER_WORDS.some((o) => w.startsWith(o)));
+}
+
+function ordersReply(orders) {
+  const active = orders.filter((o) => !['entregado', 'cancelado', 'reembolsado'].includes(o.status));
+  if (!active.length) return { text: 'No tienes pedidos en curso. Cuando hagas uno, te cuento aquí cómo va.' };
+  return { text: active.length === 1 ? 'Este es tu pedido en curso:' : 'Estos son tus pedidos en curso:', orders: active };
+}
+
 function respond(text, orders, catalog) {
-  const n = normalize(text);
-  const words = n.split(/[^a-z0-9ñ]+/);
-  if (words.some((w) => ORDER_WORDS.some((o) => w.startsWith(o)))) {
-    const active = orders.filter((o) => o.status !== 'entregado' && o.status !== 'cancelado');
-    if (!active.length) return { text: 'No tienes pedidos en curso. Cuando hagas uno, te cuento aquí cómo va.' };
-    return { text: active.length === 1 ? 'Este es tu pedido en curso:' : 'Estos son tus pedidos en curso:', orders: active };
-  }
+  if (asksForOrders(text)) return ordersReply(orders);
   const result = search(text, catalog);
   if (!result.businesses.length && !result.products.length) {
     return {
@@ -89,8 +120,11 @@ const SUGGESTIONS = ['¿Dónde compro carne hoy?', 'Necesito un electricista', '
 
 export default function ChocoAssistant() {
   const { assistantOpen, setAssistantOpen, user, myOrders: orders } = useApp();
+  const { profile } = useAuth();
+  const withAI = Boolean(profile);
   const catalog = useCatalog();
   const { getBusiness } = catalog;
+  const conversationRef = useRef('');
   const [messages, setMessages] = useState([
     { from: 'choco', text: `Hola${user.firstName ? `, ${user.firstName}` : ''}. Soy Choco. Te ayudo a encontrar negocios, productos y servicios de Quibdó, o a ver cómo va tu pedido.` },
   ]);
@@ -118,10 +152,29 @@ export default function ChocoAssistant() {
     setMessages((m) => [...m, { from: 'user', text: clean }]);
     setInput('');
     setTyping(true);
-    setTimeout(() => {
-      setMessages((m) => [...m, { from: 'choco', ...respond(clean, orders, catalog) }]);
+    if (!withAI || asksForOrders(clean)) {
+      setTimeout(() => {
+        setMessages((m) => [...m, { from: 'choco', ...respond(clean, orders, catalog) }]);
+        setTyping(false);
+      }, 700);
+      return;
+    }
+    askAI(clean);
+  };
+
+  const askAI = async (text) => {
+    const { data, error } = await postToWebhook({ message: text, user_id: profile.id, conversation_id: conversationRef.current });
+    if (error) {
+      setMessages((m) => [...m, { from: 'choco', text: error }]);
       setTyping(false);
-    }, 700);
+      return;
+    }
+    if (data.conversation_id) conversationRef.current = data.conversation_id;
+    // La IA devuelve uuids; se pintan solo los que están en el catálogo público cargado.
+    const businesses = (data.businesses ?? []).map((id) => catalog.businesses.find((b) => b.dbId === id)).filter(Boolean);
+    const products = (data.products ?? []).map((id) => catalog.products.find((p) => p.id === id)).filter(Boolean);
+    setMessages((m) => [...m, { from: 'choco', text: data.reply, businesses: businesses.slice(0, 3), products: products.slice(0, 3) }]);
+    setTyping(false);
   };
 
   const go = (path) => {
@@ -227,6 +280,7 @@ export default function ChocoAssistant() {
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            maxLength={500}
             placeholder="Pregúntale a Choco…"
             aria-label="Mensaje para Choco"
           />
@@ -234,7 +288,11 @@ export default function ChocoAssistant() {
             <Send size={18} />
           </button>
         </form>
-        <p className="assistant-note t-body-sm">Versión preliminar: busca en el catálogo de Choco Plaza. La versión con IA llega en la fase 8.</p>
+        <p className="assistant-note t-body-sm">
+          {withAI
+            ? 'Choco usa IA y solo responde con lo que hay en Choco Plaza. Revisa precios y horarios en el negocio.'
+            : 'Inicia sesión para hablar con Choco con IA. Por ahora busca en el catálogo de Choco Plaza.'}
+        </p>
       </section>
     </div>
   );
