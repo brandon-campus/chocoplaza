@@ -53,7 +53,8 @@ export default function Layout() {
   const showFab = !HIDE_FAB.some((r) => r.test(location.pathname));
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    // Al cambiar de pantalla se sube de golpe (el scroll suave aquí se vería como un salto)
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [location.pathname]);
 
   return (
@@ -114,8 +115,15 @@ export default function Layout() {
               <Bot size={22} />
             </button>
             <Link to="/carrito" className="icon-btn" aria-label={`Carrito, ${cartCount} productos`}>
-              <ShoppingCart size={22} />
-              {cartCount > 0 && <span className="dot-count">{cartCount}</span>}
+              {/* La key hace que el ícono y el contador salten cada vez que cambia la cantidad */}
+              <span key={cartCount} className={cartCount > 0 ? 'cart-bump' : undefined} style={{ display: 'inline-flex' }}>
+                <ShoppingCart size={22} />
+              </span>
+              {cartCount > 0 && (
+                <span key={`n${cartCount}`} className="dot-count">
+                  {cartCount}
+                </span>
+              )}
             </Link>
             {!isRealUser && (
               <Link to="/ingresar" className="topbar-login">
@@ -140,7 +148,9 @@ export default function Layout() {
         )}
 
         <main className="content">
-          <Outlet />
+          <div key={location.pathname} className="route-enter">
+            <Outlet />
+          </div>
         </main>
       </div>
 

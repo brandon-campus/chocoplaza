@@ -14,7 +14,21 @@ export function Img({ src, alt, className = '' }) {
       </div>
     );
   }
-  return <img className={className} src={src} alt={alt} loading="lazy" decoding="async" onError={() => setFailed(true)} />;
+  return (
+    <img
+      // Aparece con un fundido al terminar de cargar; si ya estaba en caché, se muestra de una
+      ref={(el) => {
+        if (el?.complete && el.naturalWidth) el.classList.replace('img-loading', 'img-ready');
+      }}
+      className={`${className} img-loading`}
+      src={src}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      onLoad={(e) => e.currentTarget.classList.replace('img-loading', 'img-ready')}
+      onError={() => setFailed(true)}
+    />
+  );
 }
 
 /** Foto de perfil, o las iniciales si la cuenta no tiene foto. */

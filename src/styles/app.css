@@ -176,7 +176,9 @@ fieldset {
   background: var(--structure);
   color: var(--on-structure);
 }
-.topbar-mobile-brand { flex: 1; min-width: 0; }
+.topbar-mobile-brand { flex: 1; min-width: 0; overflow: hidden; }
+.topbar-mobile-brand .logo { max-width: 100%; }
+.topbar-mobile-brand .logo-text { overflow: hidden; text-overflow: ellipsis; }
 .topbar-location {
   display: inline-flex;
   align-items: center;
@@ -186,6 +188,13 @@ fieldset {
   color: var(--on-structure-muted);
 }
 .topbar-location svg { color: var(--primary); }
+/* En celular no hay espacio para logo, ubicación y acciones: la ubicación ya está en la portada */
+@media (max-width: 599px) {
+  .topbar-location { display: none; }
+}
+@media (max-width: 359px) {
+  .topbar-login span { display: none; }
+}
 .header-search { display: none; }
 .topbar-actions { display: flex; align-items: center; }
 .topbar-actions .icon-btn { color: var(--on-structure); }

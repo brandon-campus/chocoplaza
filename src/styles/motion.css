@@ -1,0 +1,227 @@
+/* =====================================================================
+   Movimiento e interacción (src/lib/interactions.js activa .motion en <html>).
+   Curvas con rebote suave para que cada toque se sienta; todo se apaga con
+   prefers-reduced-motion.
+   ===================================================================== */
+:root {
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --press-scale: 0.96;
+}
+
+html { scroll-behavior: smooth; }
+* { -webkit-tap-highlight-color: transparent; }
+
+/* ---------- Toque: todo lo que se presiona se hunde y rebota ---------- */
+.btn,
+.icon-btn,
+.chip,
+.option,
+.send-btn,
+.choco-fab,
+.topbar-login,
+.side-link,
+.side-choco,
+.banner,
+.category-card,
+.business-card,
+.product-card,
+.assistant-card,
+.order-card,
+.conversation-row {
+  transition:
+    transform 0.35s var(--ease-spring),
+    box-shadow 0.25s var(--ease-out),
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+  will-change: transform;
+}
+.btn:active:not(:disabled),
+.icon-btn:active,
+.chip:active,
+.send-btn:active:not(:disabled),
+.choco-fab:active,
+.topbar-login:active,
+.option:active {
+  transform: scale(var(--press-scale));
+  transition-duration: 0.08s;
+}
+.category-card:active,
+.business-card:active,
+.product-card:active,
+.banner:active,
+.assistant-card:active,
+.order-card:active,
+.conversation-row:active,
+.side-choco:active {
+  transform: scale(0.98);
+  transition-duration: 0.08s;
+}
+
+/* Elevación al pasar el mouse (solo escritorio) */
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled) { box-shadow: 0 8px 20px -8px rgba(0, 176, 116, 0.65); transform: translateY(-1px); }
+  .category-card:hover,
+  .product-card:hover,
+  .banner:hover { transform: translateY(-4px); box-shadow: var(--shadow-3); }
+  .business-card:hover { transform: translateY(-3px); }
+  .category-card:hover .category-icon { transform: scale(1.08) rotate(-4deg); }
+  .product-card:hover img,
+  .business-card:hover .business-card-media img { transform: scale(1.06); }
+  .choco-fab:hover { transform: translateY(-2px) scale(1.03); }
+}
+.category-icon,
+.product-card img,
+.business-card-media img { transition: transform 0.5s var(--ease-out); }
+.product-card-media,
+.business-card-media { overflow: hidden; }
+
+/* ---------- Onda al tocar ---------- */
+.has-ripple { overflow: hidden; isolation: isolate; }
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.18;
+  transform: scale(0);
+  pointer-events: none;
+  z-index: -1;
+  animation: ripple 0.6s var(--ease-out) forwards;
+}
+.btn-primary .ripple,
+.choco-fab .ripple,
+.send-btn .ripple { background: #fff; opacity: 0.35; }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+
+/* ---------- Foco visible con teclado ---------- */
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
+
+/* ---------- Entrada de cada pantalla ----------
+   Solo opacidad en el contenedor (un transform rompería las barras fijas de abajo);
+   el desplazamiento lo ponen los encabezados y las secciones. */
+.motion .route-enter { animation: route-in 0.35s var(--ease-out) both; }
+.motion .route-enter .page-header,
+.motion .route-enter .business-cover,
+.motion .route-enter .product-hero { animation: slide-in 0.5s var(--ease-out) both; }
+@keyframes route-in { from { opacity: 0; } }
+@keyframes slide-in { from { opacity: 0; transform: translateY(12px); } }
+
+/* ---------- Aparición al hacer scroll (en cascada) ---------- */
+.motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(22px) scale(0.98);
+  transition:
+    opacity 0.6s var(--ease-out),
+    transform 0.7s var(--ease-spring);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.motion [data-reveal].is-visible { opacity: 1; transform: none; }
+
+/* ---------- Barra superior: sombra al bajar ---------- */
+.topbar { transition: box-shadow 0.3s var(--ease-out), background-color 0.3s; }
+[data-scrolled] .topbar { box-shadow: 0 6px 24px -10px rgba(4, 36, 36, 0.55); }
+
+/* ---------- Inicio: parallax de la portada ---------- */
+.motion .hero-img {
+  transform: translateY(calc(var(--scroll-y, 0px) * 0.35)) scale(1.08);
+  will-change: transform;
+}
+.motion .hero-overlay > * { animation: hero-in 0.8s var(--ease-out) both; }
+.motion .hero-overlay > *:nth-child(2) { animation-delay: 0.08s; }
+.motion .hero-overlay > *:nth-child(3) { animation-delay: 0.16s; }
+.motion .hero-overlay > *:nth-child(4) { animation-delay: 0.24s; }
+@keyframes hero-in { from { opacity: 0; transform: translateY(18px); } }
+
+/* ---------- Imágenes: aparecen suave al cargar ---------- */
+img.img-loading { opacity: 0; }
+img.img-ready { opacity: 1; transition: opacity 0.45s var(--ease-out); }
+
+/* ---------- Listas horizontales con imán ---------- */
+.h-scroll,
+.chips { scroll-snap-type: x proximity; scroll-behavior: smooth; }
+.h-scroll > *,
+.chips > * { scroll-snap-align: start; }
+
+/* ---------- Barra inferior: pastilla e ícono con rebote ---------- */
+.bottom-icon { transition: background-color 0.25s, transform 0.35s var(--ease-spring); }
+.bottom-link.active .bottom-icon { animation: nav-pop 0.45s var(--ease-spring); }
+.bottom-link:active .bottom-icon { transform: scale(0.88); }
+@keyframes nav-pop {
+  0% { transform: scale(0.7); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Contadores (carrito, mensajes): saltan al cambiar ---------- */
+.dot-count,
+.count { animation: badge-pop 0.5s var(--ease-spring); }
+@keyframes badge-pop {
+  0% { transform: scale(0.3); }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+.cart-bump { animation: cart-bump 0.6s var(--ease-spring); }
+@keyframes cart-bump {
+  0%, 100% { transform: none; }
+  30% { transform: scale(1.25) rotate(-10deg); }
+  60% { transform: scale(0.95) rotate(6deg); }
+}
+
+/* ---------- Botón flotante de Choco: respira para invitar ---------- */
+.choco-fab { animation: fab-in 0.6s var(--ease-spring) 0.4s both; }
+.choco-fab::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid var(--primary);
+  animation: fab-pulse 2.8s var(--ease-out) 1.5s infinite;
+  pointer-events: none;
+}
+@keyframes fab-in { from { opacity: 0; transform: translateY(24px) scale(0.8); } }
+@keyframes fab-pulse {
+  0% { opacity: 0.7; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(1.18, 1.35); }
+}
+
+/* ---------- Asistente: sube con rebote y los mensajes aparecen ---------- */
+.assistant-backdrop { animation: fade-in 0.25s ease-out both; }
+.assistant { animation: sheet-up 0.5s var(--ease-spring) both; }
+.assistant .bubble-row { animation: bubble-in 0.4s var(--ease-spring) both; }
+.assistant .bubble-row.mine { transform-origin: right bottom; }
+.assistant .bubble-row:not(.mine) { transform-origin: left bottom; }
+.assistant-suggestions .chip { animation: bubble-in 0.4s var(--ease-spring) both; }
+.assistant-suggestions .chip:nth-child(2) { animation-delay: 0.05s; }
+.assistant-suggestions .chip:nth-child(3) { animation-delay: 0.1s; }
+.assistant-suggestions .chip:nth-child(4) { animation-delay: 0.15s; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes sheet-up { from { opacity: 0; transform: translateY(40px) scale(0.97); } }
+@keyframes bubble-in { from { opacity: 0; transform: scale(0.85) translateY(8px); } }
+
+/* Chat con negocios: cada mensaje nuevo entra igual */
+.messages .bubble-row:last-child,
+.chat-messages .bubble-row:last-child { animation: bubble-in 0.35s var(--ease-spring) both; }
+
+/* ---------- Avisos (toast): caen con rebote ---------- */
+.toast { animation: toast-drop 0.5s var(--ease-spring); }
+@keyframes toast-drop {
+  from { opacity: 0; transform: translate(-50%, -24px) scale(0.9); }
+}
+
+/* ---------- Cargando: el spinner late ---------- */
+.page-loader .spinner { animation: spin 0.9s linear infinite, loader-in 0.3s ease-out; }
+@keyframes loader-in { from { opacity: 0; transform: scale(0.6); } }
+
+/* ---------- Sin movimiento si el sistema lo pide ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .motion .hero-img { transform: none; }
+}

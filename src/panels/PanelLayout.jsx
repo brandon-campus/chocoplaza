@@ -98,7 +98,9 @@ export default function PanelLayout({ variant, label, nav, mobileNav = nav, user
         )}
 
         <main className="content panel-content">
-          <Outlet />
+          <div key={location.pathname} className="route-enter">
+            <Outlet />
+          </div>
         </main>
       </div>
 

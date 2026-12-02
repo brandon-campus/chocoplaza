@@ -105,4 +105,10 @@ A continuación, se detalla el progreso realizado en la construcción del fronte
   * Cada página pone su título y descripción (`src/lib/seo.js`). Negocio y producto agregan datos estructurados (`LocalBusiness`/`Hotel`/`Restaurant` y `Product` con precio en COP). Cuenta, carrito, pedidos, chat, empleos, ingresar y paneles quedan fuera de los buscadores (`noindex`).
   * `sitemap.xml` y `robots.txt` se generan en cada build (`prebuild` → `scripts/generar-sitemap.mjs`) con las categorías, los negocios verificados y sus productos activos.
   * Manifiesto de la app instalable con íconos PNG, accesos directos y colores de la marca. `vercel.json` con caché larga para `/assets` y encabezados de seguridad.
+* **Interacción y movimiento** (`src/lib/interactions.js` y `src/styles/motion.css`, sin librerías):
+  * Toque: los botones, tarjetas y chips se hunden y rebotan, con una onda desde el punto tocado. Vibración corta en Android en los botones principales.
+  * Scroll: tarjetas y secciones aparecen en cascada al entrar en pantalla, la portada del inicio tiene parallax y la barra superior toma sombra al bajar.
+  * Entrada suave de cada pantalla, imágenes con fundido al cargar, carrito y contadores que saltan al cambiar, pastilla animada en la barra inferior, botón de Choco que late, asistente que sube con rebote, mensajes y avisos que entran con resorte.
+  * Todo se apaga si el teléfono tiene activado "reducir movimiento".
+* **Barra superior en celular:** el logo se montaba sobre "Quibdó". Por debajo de 600 px se oculta la ubicación, que ya aparece en la portada.
 * **Datos de prueba de Quibdó** (script `supabase/scripts/20261202_datos_prueba_quibdo.sql`): 8 negocios verificados en zonas de Quibdó con 17 productos, horarios y tiempos de entrega. LimaLimón, Labora y Envica se reconvirtieron en Moda Atrato, Carnes del Atrato y Tienda Doña Nelly, con sus dueños y los 2 pedidos de prueba. Los otros 5 no tienen dueño todavía. Ferretería El Progreso y Belleza Afro Quibdó quedan cerrados para probar el filtro.
