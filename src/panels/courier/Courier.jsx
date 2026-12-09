@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
+import { READ_ONLY_TEXT, useViewingAs } from '../../auth/ViewAs';
 import { supabase } from '../../lib/supabase';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Bike, Check, ChevronRight, History, Home, MapPin, Navigation, Package, Phone, Store, Wallet } from 'lucide-react';
@@ -18,7 +19,10 @@ const itemCount = (o) => o.items.reduce((s, i) => s + i.qty, 0);
 export function CourierRoot() {
   const { orders, courierAvailable, setCourierAvailable, showToast } = useApp();
   const { profile } = useAuth();
-  const isReal = profile?.role === 'domiciliario';
+  // Admin en "Ver como": el panel real de ese domiciliario, en solo lectura
+  const viewing = useViewingAs('domiciliario');
+  const isReal = profile?.role === 'domiciliario' || Boolean(viewing);
+  const courierId = viewing ? viewing.id : profile?.id;
   const [rejected, setRejected] = useState([]);
   const [realAvailable, setRealAvailable] = useState(null);
 
@@ -28,21 +32,26 @@ export function CourierRoot() {
     supabase
       .from('couriers')
       .select('is_available')
-      .eq('profile_id', profile.id)
+      .eq('profile_id', courierId)
       .maybeSingle()
       .then(({ data }) => setRealAvailable(Boolean(data?.is_available)));
-  }, [isReal, profile?.id]);
+  }, [isReal, courierId]);
 
   const available = isReal ? Boolean(realAvailable) : courierAvailable;
   const setAvailable = async (value) => {
+    if (viewing) return showToast({ text: READ_ONLY_TEXT });
     if (!isReal) return setCourierAvailable(value);
-    const { error } = await supabase.from('couriers').update({ is_available: value }).eq('profile_id', profile.id);
+    const { error } = await supabase.from('couriers').update({ is_available: value }).eq('profile_id', courierId);
     if (error) showToast({ text: 'No pudimos cambiar tu disponibilidad.' });
     else setRealAvailable(value);
   };
 
-  const myId = isReal ? profile.id : DEMO_COURIER_ID;
-  const me = isReal ? { name: profile.full_name || 'Domiciliario', avatar: profile.avatar_url } : getCourier(DEMO_COURIER_ID);
+  const myId = isReal ? courierId : DEMO_COURIER_ID;
+  const me = viewing
+    ? { name: viewing.name || 'Domiciliario', avatar: null }
+    : isReal
+      ? { name: profile.full_name || 'Domiciliario', avatar: profile.avatar_url }
+      : getCourier(DEMO_COURIER_ID);
   // Con cuenta real los pedidos llegan con las fases 5 y 6 (orders está vacío)
   const active = orders.find((o) => o.courierId === myId && ['asignado', 'en_camino'].includes(o.status));
   const offers = orders.filter((o) => o.status === 'listo' && !o.courierId && !rejected.includes(o.id));

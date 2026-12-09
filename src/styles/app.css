@@ -1303,3 +1303,89 @@ fieldset {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Portada: carrusel de fotos de la región ---------- */
+.hero-slides { position: absolute; inset: 0; }
+.hero-slide {
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-out, ease);
+}
+.hero-slide.is-active {
+  opacity: 1;
+  animation: hero-kenburns 7s ease-out both;
+}
+@keyframes hero-kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.07); }
+}
+.hero-meta {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.hero-caption {
+  max-width: 260px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(4, 36, 36, 0.55);
+  color: #fff;
+  backdrop-filter: blur(6px);
+}
+.hero-dots { display: flex; gap: 2px; pointer-events: auto; }
+.hero-dots button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.hero-dots button::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  transition: width 0.3s, background-color 0.3s;
+}
+.hero-dots button.is-active::before { width: 22px; background: #fff; }
+.hero-dots button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; border-radius: 999px; }
+@media (min-width: 1024px) {
+  .hero-meta { top: auto; bottom: 16px; right: 20px; }
+}
+
+/* ---------- Anuncio general del admin ---------- */
+.announcement-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px var(--gutter);
+  background: var(--primary);
+  color: var(--on-primary, #fff);
+  font-size: 14px;
+  font-weight: 600;
+}
+.announcement-text { flex: 1; min-width: 0; }
+.announcement-bar a { color: inherit; text-decoration: underline; white-space: nowrap; }
+.announcement-close {
+  border: none;
+  background: none;
+  color: inherit;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.announcement-close:hover { background: rgba(0, 0, 0, 0.1); }
+.auth-tagline { margin-top: -8px; }

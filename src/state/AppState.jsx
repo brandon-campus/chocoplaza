@@ -8,6 +8,7 @@ import {
   initialOrders,
 } from '../data/mock';
 import { useAuth } from '../auth/AuthProvider';
+import { READ_ONLY_TEXT, useViewAs } from '../auth/ViewAs';
 import { useCatalog } from './Catalog';
 import { supabase, DEMO_MODE } from '../lib/supabase';
 import { useConversations } from './chat';
@@ -89,6 +90,7 @@ export function AppStateByUser({ children }) {
 function AppStateProvider({ children }) {
   const { profile, session } = useAuth();
   const { getProduct, getBusiness } = useCatalog();
+  const { viewAs } = useViewAs();
   const isRealUser = Boolean(profile);
   const isRealBuyer = profile?.role === 'comprador';
   // Datos de ejemplo (Isabel, pedidos y chats) solo en modo demo y sin sesión
@@ -134,9 +136,13 @@ function AppStateProvider({ children }) {
    */
   const loadOrders = useCallback(async () => {
     if (!profileId) return;
-    const { data, error } = await supabase.from('orders').select(ORDER_SELECT).order('created_at', { ascending: false }).limit(100);
+    let query = supabase.from('orders').select(ORDER_SELECT).order('created_at', { ascending: false }).limit(100);
+    // Admin en "Ver como": solo los pedidos que vería ese negocio o ese domiciliario
+    if (viewAs?.kind === 'negocio') query = query.eq('business_id', viewAs.id);
+    if (viewAs?.kind === 'domiciliario') query = query.or(`courier_id.eq.${viewAs.id},and(status.eq.listo,courier_id.is.null)`);
+    const { data, error } = await query;
     if (!error && data) setOrders(data.map(toOrder));
-  }, [profileId]);
+  }, [profileId, viewAs]);
 
   // Carga inicial y tiempo real: cualquier cambio en un pedido visible vuelve a cargar la lista
   useEffect(() => {
@@ -294,6 +300,7 @@ function AppStateProvider({ children }) {
    */
   const changeOrderStatus = useCallback(
     async (order, status, demoCourierId = DEMO_COURIER_ID) => {
+      if (viewAs) return { error: READ_ONLY_TEXT };
       if (isRealUser) {
         const { error } = await supabase.rpc('set_order_status', { p_order_id: order.dbId, p_status: status });
         if (error) return { error: friendlyError(error, 'No pudimos actualizar el pedido.') };
@@ -303,7 +310,7 @@ function AppStateProvider({ children }) {
       updateOrder(order.id, { status, ...(status === 'asignado' ? { courierId: demoCourierId } : {}) });
       return {};
     },
-    [isRealUser, loadOrders, updateOrder],
+    [isRealUser, loadOrders, updateOrder, viewAs],
   );
 
   /** Solo para la demo del comprador: avanza el pedido al siguiente estado. */

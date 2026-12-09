@@ -6,14 +6,20 @@ import { useApp } from '../../state/AppState';
 import { useProvider } from './ProviderRoot';
 
 export function ProviderChatList() {
-  const { conversations, chatLoaded } = useProvider();
+  const { conversations, chatLoaded, viewing } = useProvider();
   // Una conversación abierta por el cliente sin escribir todavía no se muestra
   const withMessages = conversations.filter((c) => c.messages.length);
 
   return (
     <div className="page">
       <PageHeader title="Mensajes" subtitle="Consultas de tus clientes" back={false} />
-      {!chatLoaded ? (
+      {viewing ? (
+        <EmptyState
+          icon={MessageCircle}
+          title="Los mensajes son privados"
+          text="Las conversaciones entre el negocio y sus clientes no se muestran al administrador."
+        />
+      ) : !chatLoaded ? (
         <PageLoader />
       ) : withMessages.length === 0 ? (
         <EmptyState icon={MessageCircle} title="Aún no tienes mensajes" text="Cuando un cliente te escriba desde tu perfil, la conversación aparece aquí." />

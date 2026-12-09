@@ -61,9 +61,11 @@ export function toJob(row) {
   return { id: row.id, title: row.title, type: row.job_type, pay: row.pay, description: row.description, status: row.status, interested: 0 };
 }
 
-export async function loadProviderData(ownerId) {
-  const { data: b, error } = await supabase.from('businesses').select('*').eq('owner_id', ownerId).maybeSingle();
-  if (error || !b) return { error: 'No encontramos tu negocio.' };
+/** Carga el negocio del dueño, o uno por id (el admin en "Ver como", aunque el negocio no tenga dueño). */
+export async function loadProviderData(ownerId, businessId = null) {
+  const base = supabase.from('businesses').select('*');
+  const { data: b, error } = await (businessId ? base.eq('id', businessId) : base.eq('owner_id', ownerId)).maybeSingle();
+  if (error || !b) return { error: businessId ? 'No encontramos este negocio.' : 'No encontramos tu negocio.' };
   const [products, stories, jobs, payouts] = await Promise.all([
     supabase.from('products').select('*, product_variants(*)').eq('business_id', b.id).order('sort').order('created_at'),
     supabase

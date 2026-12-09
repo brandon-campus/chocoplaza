@@ -2,6 +2,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { DEMO_MODE } from '../lib/supabase';
 import { Bike, ChevronRight, ShieldCheck, ShoppingBag, Store } from 'lucide-react';
 import { usePrivatePage } from '../lib/seo';
+import { BrandMark, BrandName } from '../state/SiteContent';
 
 const ROLES = [
   { to: '/', icon: ShoppingBag, title: 'Comprador', text: 'Isabel Mena compra en los negocios de Quibdó.', device: 'Celular y computador' },
@@ -18,8 +19,8 @@ export default function DemoRoles() {
     <div className="demo-roles">
       <div className="demo-roles-inner">
         <div className="logo">
-          <span className="logo-mark" aria-hidden="true" />
-          <span className="logo-text">Choco Plaza</span>
+          <BrandMark />
+          <BrandName />
         </div>
         <h1 className="t-headline-lg">Prototipo: elige un rol</h1>
         <p className="t-body-md muted">

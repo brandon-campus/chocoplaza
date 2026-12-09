@@ -93,11 +93,12 @@ A continuación, se detalla el progreso realizado en la construcción del fronte
 * **Base ordenada:** el historial de migraciones de Supabase quedó alineado con los 5 archivos de `supabase/migrations/`, así `supabase db push` ya no intenta reaplicarlos. Los tipos de la base se generaron en `src/lib/database.types.ts` y el cliente de Supabase los usa.
 * **Permisos probados:** 23 pruebas como visitante anónimo (no ve datos privados, no crea negocios, pedidos ni fotos) y 34 con las cuentas reales: comprador, dos negocios, dos domiciliarios y admin. Entre otras cosas, el comprador no puede darse PRO ni puntos, ni marcar pedidos o pagos; un negocio no se sube de plan, no ve pedidos de otro ni direcciones de clientes; un domiciliario no se verifica solo ni mueve pedidos ajenos. Todas pasaron. La prueba queda en `supabase/tests/permisos.sql` para repetirla.
 
-## 11. Asistente Choco en n8n: acceso a la base (2 dic 2026)
+## 11. Asistente Choco en n8n, SEO y experiencia de uso (2 al 4 dic 2026)
 * **Rol `n8n_asistente`** (migración `20261202120000_rol_n8n_asistente.sql`): n8n se conecta directo a Postgres con este usuario. Lee el catálogo público (categorías, negocios verificados, productos y variantes activos) y lee y crea conversaciones y mensajes del asistente. No edita ni borra, y no tiene acceso a pedidos, pagos, perfiles, direcciones, chat, carritos, usuarios ni funciones internas. Probado: 18 de 18 OK. La contraseña se puso aparte y no está en el repositorio.
 * **Categorías:** las 4 categorías, el flag `checkout` y la clave foránea `businesses.category → categories.slug` ya existían desde el esquema inicial. Se actualizaron las descripciones (migración `20261202130000_descripciones_categorias.sql`). Hotelería y servicios no usan carrito: el frontend muestra "Solicitar por chat" y la base rechaza pedidos de esas categorías en `place_orders`.
 * **Pendiente:** el flujo de n8n debe filtrar siempre por el `user_id` de quien escribe, porque el rol puede leer el historial del asistente de todos los usuarios.
-* **Widget conectado:** con sesión, cada mensaje se envía por POST directo al webhook de n8n (`VITE_ASSISTANT_WEBHOOK_URL`) con `message`, `user_id` y `conversation_id`, y se muestra la respuesta del mismo webhook. Queda publicada también la Edge Function `asistente` (`supabase/functions/asistente`) como alternativa más segura (toma el `user_id` del token y guarda la clave del webhook como secreto), sin usar por ahora. Las respuestas pintan tarjetas de los negocios y productos que devuelve la IA. Las preguntas por pedidos se siguen respondiendo en la app con los pedidos propios, y sin sesión queda la búsqueda local.
+* **Widget conectado:** con sesión, cada mensaje se envía por POST directo al webhook de producción de n8n (`https://adhereapp.app.n8n.cloud/webhook/choco-plaza-asistente`, se puede cambiar con `VITE_ASSISTANT_WEBHOOK_URL`) con `message`, `user_id` y `conversation_id`, y se muestra la respuesta del mismo webhook. Queda publicada también la Edge Function `asistente` (`supabase/functions/asistente`) como alternativa más segura (toma el `user_id` del token y guarda la clave del webhook como secreto), sin usar por ahora. Las respuestas pintan tarjetas de los negocios y productos que devuelve la IA. Las preguntas por pedidos se siguen respondiendo en la app con los pedidos propios. Mensajes de hasta 500 caracteres; si n8n no responde en 60 segundos se muestra un aviso.
+* **Choco solo con sesión:** sin sesión, el asistente no deja escribir. Muestra un mensaje de Choco con "Ingresar" (vuelve a la misma página después) y "Crear cuenta gratis". La búsqueda local sin IA queda solo en modo demo.
 * **Flujo de n8n ajustado y probado:** parámetros de Postgres como lista (las comas ya no rompen las consultas), `buscar_productos` devuelve el precio y la unidad de hotelería y servicios, modelo `gemini-2.5-flash` (`gemini-3-flash-preview` fallaba con dos herramientas a la vez) y respuestas en texto plano. Probado contra el webhook de producción: carne, arroz y cemento en un mensaje; abogado → Bufete Mosquera desde $80.000.
 * **Marca, íconos y SEO para el lanzamiento:**
   * Ícono propio de Choco Plaza: una "C" verde con un punto ámbar sobre fondo verde oscuro. Reemplaza el favicon por defecto de Vite. `npm run iconos` (`scripts/generar-iconos.mjs`) genera el favicon (`.ico` y `.svg`), el ícono de iPhone, los íconos de la app instalable (incluido el maskable), el logo de la app (`logo-mark.svg`) y la imagen para redes (`og-image.png`, 1200 × 630).
@@ -112,3 +113,43 @@ A continuación, se detalla el progreso realizado en la construcción del fronte
   * Todo se apaga si el teléfono tiene activado "reducir movimiento".
 * **Barra superior en celular:** el logo se montaba sobre "Quibdó". Por debajo de 600 px se oculta la ubicación, que ya aparece en la portada.
 * **Datos de prueba de Quibdó** (script `supabase/scripts/20261202_datos_prueba_quibdo.sql`): 8 negocios verificados en zonas de Quibdó con 17 productos, horarios y tiempos de entrega. LimaLimón, Labora y Envica se reconvirtieron en Moda Atrato, Carnes del Atrato y Tienda Doña Nelly, con sus dueños y los 2 pedidos de prueba. Los otros 5 no tienen dueño todavía. Ferretería El Progreso y Belleza Afro Quibdó quedan cerrados para probar el filtro.
+* **Pendientes para el lanzamiento:**
+  * Asignar dueño a los 5 negocios sin dueño. La persona se registra como negocio, se borra el negocio vacío que se le crea al registrarse y se pone su `id` en `owner_id` (cada cuenta tiene un solo negocio).
+  * En Supabase Auth, poner `https://choco-plaza.vercel.app` como Site URL y en las Redirect URLs.
+  * Dar de alta el sitio en Google Search Console y enviar `/sitemap.xml`.
+  * Si se pasa a un dominio propio: cargar `VITE_SITE_URL` en Vercel y cambiar el dominio escrito en `index.html` (canonical, Open Graph y datos estructurados).
+  * Las vistas previas en redes muestran siempre la tarjeta general del sitio, porque la app no se renderiza en el servidor.
+  * Quedan 4 o 5 conversaciones de prueba del asistente en la cuenta de comprador de prueba.
+
+## 12. Admin: control de todos los actores y estadísticas (4 dic 2026)
+Pedido del cliente: ver los paneles de negocios y domiciliarios "como usuario", tener más control sobre cada actor y seguir los movimientos económicos y los despachos.
+* **Estadísticas** (`/admin/estadisticas`): período de hoy, 7, 30 o 90 días, o fechas a elección (hasta un año).
+  * Dinero: ventas, comisión de Choco Plaza, envíos de los domiciliarios, ticket promedio, cancelados, liquidaciones por pagar y pagadas. Gráfico por día de ventas, pedidos o comisión.
+  * Despachos: pedidos en curso, listos sin domiciliario, pedidos por estado y tiempo promedio de cada tramo (el negocio acepta, preparación, buscar domiciliario, recoger, llevar al cliente).
+  * Rankings: negocios que más venden, domiciliarios con más entregas, ventas por categoría y zonas con más pedidos (zona del negocio, porque la dirección del pedido no guarda barrio).
+  * **Exportar a Excel**: descarga en CSV los pedidos del período, hasta 10.000.
+  * Se calcula en el servidor sobre todos los pedidos con la función `admin_stats` (migración `20261204120000_estadisticas_admin.sql`). Solo la puede usar un admin: probado que un comprador recibe error y que `anon` no tiene permiso. Los tiempos salen de `order_events`, que ya registraba cada cambio de estado, así que no hizo falta una tabla nueva.
+* **Fichas** de cada actor (se llega desde cualquier nombre en las tablas del admin):
+  * Negocio (`/admin/negocios/:id`): datos y dueño; verificar, rechazar, suspender o activar; cambiar plan; abrir o cerrar; movimientos del período con gráfico y tiempos; productos con interruptor para ocultarlos; últimos pedidos; liquidaciones.
+  * Domiciliario (`/admin/domiciliarios/:id`): datos, verificar o suspender, entregas, ganancia por envíos, tiempos de entrega y últimos pedidos.
+  * Comprador (`/admin/compradores/:id`): pedidos, gasto total, ticket promedio y suscripción.
+* **Ver como** (botón en la ficha de negocio y de domiciliario): abre el panel real de ese actor con sus datos, tal como lo ve él, también para negocios sin dueño. Una franja ámbar arriba avisa que es solo lectura y tiene "Salir", que vuelve a la ficha.
+  * Solo lectura: cualquier acción (aceptar pedidos, editar catálogo, abrir o cerrar, historias, empleos, disponibilidad del domiciliario) muestra un aviso y no escribe nada. Las acciones del admin se hacen desde la ficha.
+  * Los mensajes entre el negocio y sus clientes no se muestran: son privados y el admin no tiene acceso a ellos.
+  * Se guarda en la pestaña del navegador (sessionStorage) y se cierra solo al volver al panel de admin.
+
+## 13. Admin: apariencia y contenido, resumen en vivo (4 dic 2026)
+Pedido del cliente: que el admin sienta que controla la plataforma. Hasta ahora no podía cambiar el logo ni los textos de bienvenida, y la portada era una sola foto fija.
+* **Apariencia y contenido** (`/admin/apariencia`, nuevo en el menú). Lo que se guarda llega en vivo a quien tenga la app abierta, sin publicar una versión nueva. Al lado hay una vista previa en celular que muestra los cambios antes de guardar. Si se intenta salir con cambios sin guardar, el navegador avisa.
+  * Marca: logo (PNG, JPG o WebP; mejor un PNG cuadrado y transparente), nombre de la app y eslogan. Se ve en la barra superior, al ingresar y registrarse, en los paneles y en la pestaña del navegador. El ícono de la app instalada en el celular se cambia con una versión nueva (`scripts/generar-iconos.mjs`). No se aceptan SVG: el bucket no los permite, y un SVG público puede llevar código.
+  * Fotos de portada: subir varias a la vez, con texto y crédito del fotógrafo. Se ordenan arrastrando o con flechas, se encienden y apagan, y se borran (también el archivo). Las fotos grandes se achican en el navegador a 1920 px en WebP antes de subir. Sin fotos cargadas, la portada muestra 5 fotos de la región que vienen con la app.
+  * Textos: línea de arriba de la portada, subtítulo de bienvenida, ejemplo del buscador, saludo de Choco e invitación a crear cuenta, y títulos y textos de los dos banners del inicio. Cada uno tiene contador de caracteres y "Restaurar". Se guarda solo lo que difiere del texto por defecto.
+  * Anuncio general: barra arriba de toda la app con texto, enlace (pantalla de la app o https) y fechas opcionales de inicio y fin. Quien la cierra no la vuelve a ver en esa visita.
+* **Portada del inicio:** carrusel con fundido cada 6 segundos y zoom lento. Tiene puntos para elegir foto y se puede deslizar con el dedo. Se pausa con el cursor encima o con la pestaña oculta, y queda quieto si el teléfono tiene "reducir movimiento".
+* **Resumen del admin:**
+  * Saludo con el nombre del admin y una franja "En vivo" con pedidos en curso, pedidos listos sin domiciliario y ventas de hoy contra ayer.
+  * Accesos rápidos a verificar negocios, domiciliarios, fotos, textos, anuncio y estadísticas.
+  * Actividad reciente: pedidos, entregas y registros nuevos.
+  * El panel del admin se recarga solo cuando entra o cambia un pedido, y avisa "Nuevo pedido X".
+* "Estadísticas" quedó en el menú del admin real; antes solo aparecía en el de la demo.
+* Base de datos (migración `20261204150000_apariencia_contenido.sql`): tablas `site_settings` (una fila con `content` en jsonb) y `hero_slides`. Todos leen y solo el admin escribe. Hay una política para que el admin suba a `media/site/`, y las dos tablas están en Realtime. Probado: un comprador lee pero no puede modificar; el admin modifica y ve también las fotos apagadas.

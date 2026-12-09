@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Bot, Briefcase, CheckCircle2, Home, LogIn, MapPin, MessageCircle, Package, Search, ShoppingCart, User } from 'lucide-react';
+import { Bot, Briefcase, CheckCircle2, Home, LogIn, MapPin, Megaphone, MessageCircle, Package, Search, ShoppingCart, User, X } from 'lucide-react';
 import { useApp } from '../state/AppState';
 import ChocoAssistant from './ChocoAssistant';
 import { Avatar } from './ui';
 import { DEMO_MODE } from '../lib/supabase';
+import { BrandMark, BrandName, useSite } from '../state/SiteContent';
+import { announcementIsLive } from '../state/siteDefaults';
 
 const NAV = [
   { to: '/', label: 'Inicio', icon: Home, end: true },
@@ -20,11 +22,46 @@ const NAV = [
 const HIDE_FAB = [/^\/carrito/, /^\/checkout/, /^\/producto\//, /^\/chat\/.+/];
 
 function Logo() {
+  const { content } = useSite();
   return (
-    <Link to="/" className="logo" aria-label="Choco Plaza, inicio">
-      <span className="logo-mark" aria-hidden="true" />
-      <span className="logo-text">Choco Plaza</span>
+    <Link to="/" className="logo" aria-label={`${content.brand.name}, inicio`}>
+      <BrandMark />
+      <BrandName />
     </Link>
+  );
+}
+
+/** Anuncio general que publica el admin (con fechas de inicio y fin). Se puede cerrar por la sesión. */
+function AnnouncementBar() {
+  const { content } = useSite();
+  const a = content.announcement;
+  const [now] = useState(() => Date.now());
+  const key = `anuncio:${a.text}`;
+  const [closedKey, setClosedKey] = useState(null);
+  if (!announcementIsLive(a, now) || closedKey === key || sessionStorage.getItem(key) === '1') return null;
+  const internal = a.linkUrl?.startsWith('/');
+  const external = /^https:///.test(a.linkUrl ?? '');
+  return (
+    <div className="announcement-bar" role="note">
+      <Megaphone size={16} aria-hidden="true" />
+      <span className="announcement-text">{a.text}</span>
+      {internal && <Link to={a.linkUrl}>{a.linkLabel || 'Ver más'}</Link>}
+      {external && (
+        <a href={a.linkUrl} target="_blank" rel="noopener noreferrer">
+          {a.linkLabel || 'Ver más'}
+        </a>
+      )}
+      <button
+        className="announcement-close"
+        aria-label="Cerrar anuncio"
+        onClick={() => {
+          sessionStorage.setItem(key, '1');
+          setClosedKey(key);
+        }}
+      >
+        <X size={16} />
+      </button>
+    </div>
   );
 }
 
@@ -146,6 +183,8 @@ export default function Layout() {
             </span>
           </div>
         )}
+
+        <AnnouncementBar />
 
         <main className="content">
           <div key={location.pathname} className="route-enter">

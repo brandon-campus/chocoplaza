@@ -23,6 +23,7 @@ import {
   providerStoriesInitial,
 } from '../../data/panelMock';
 import { useAuth } from '../../auth/AuthProvider';
+import { READ_ONLY_TEXT, useViewingAs } from '../../auth/ViewAs';
 import { uploadBusinessImage } from '../../lib/storage';
 import { useApp } from '../../state/AppState';
 import { useConversations } from '../../state/chat';
@@ -49,7 +50,10 @@ const isToday = (iso) => new Date(iso).toDateString() === new Date().toDateStrin
 export default function ProviderRoot() {
   const { profile, session } = useAuth();
   const { orders } = useApp();
-  const isReal = profile?.role === 'negocio';
+  // Admin en "Ver como": el panel real de ese negocio, en solo lectura
+  const viewing = useViewingAs('negocio');
+  const viewingId = viewing?.id ?? null;
+  const isReal = profile?.role === 'negocio' || Boolean(viewing);
 
   const [state, setState] = useState(() =>
     isReal
@@ -70,9 +74,9 @@ export default function ProviderRoot() {
 
   const reload = useCallback(async () => {
     if (!isReal) return;
-    const data = await db.loadProviderData(ownerId);
+    const data = await db.loadProviderData(ownerId, viewingId);
     setState((s) => ({ ...s, loading: false, ...(data.error ? { error: data.error } : data) }));
-  }, [isReal, ownerId]);
+  }, [isReal, ownerId, viewingId]);
 
   useEffect(() => {
     // El estado se actualiza después de consultar a Supabase, no de forma síncrona.
@@ -83,17 +87,23 @@ export default function ProviderRoot() {
   const { business, catalog, stories, jobs, payouts } = state;
 
   // Chat: con cuenta real vive en Supabase con tiempo real (fase 7); en la demo, en memoria.
-  const chat = useConversations(ownerId, isReal);
+  // Los mensajes son privados entre el negocio y sus clientes: el admin en "Ver como" no los carga.
+  const chat = useConversations(ownerId, isReal && !viewing);
   const { send: chatSend, markRead: chatMarkRead } = chat;
   const conversations = isReal ? chat.conversations : state.conversations;
 
   // ---------- Acciones (devuelven { error } si algo falla) ----------
+  // En "Ver como" cada acción devuelve el aviso de solo lectura en vez de escribir.
+  const READ_ONLY = { error: READ_ONLY_TEXT };
+
   const uploadImage = async (file, folder) => {
+    if (viewing) return READ_ONLY;
     if (!isReal) return { url: URL.createObjectURL(file) };
     return uploadBusinessImage(business.id, file, folder);
   };
 
   const saveBusiness = async (draft) => {
+    if (viewing) return READ_ONLY;
     if (isReal) {
       const r = await db.updateBusiness(business.id, draft);
       if (r.error) return r;
@@ -103,6 +113,7 @@ export default function ProviderRoot() {
   };
 
   const setOpen = async (open) => {
+    if (viewing) return READ_ONLY;
     if (isReal) {
       const r = await db.setBusinessOpen(business.id, open);
       if (r.error) return r;
@@ -112,6 +123,7 @@ export default function ProviderRoot() {
   };
 
   const saveProduct = async (draft) => {
+    if (viewing) return READ_ONLY;
     const original = catalog.find((p) => p.id === draft.id) ?? null;
     if (isReal) {
       const r = await db.saveProduct(business.id, draft, original);
@@ -128,6 +140,7 @@ export default function ProviderRoot() {
   };
 
   const setProductActive = async (id, active) => {
+    if (viewing) return READ_ONLY;
     if (isReal) {
       const r = await db.setProductActive(id, active);
       if (r.error) return r;
@@ -137,6 +150,7 @@ export default function ProviderRoot() {
   };
 
   const publishStory = async ({ file, caption }) => {
+    if (viewing) return READ_ONLY;
     if (isReal) {
       const up = await uploadBusinessImage(business.id, file, 'historias');
       if (up.error) return up;
@@ -150,6 +164,7 @@ export default function ProviderRoot() {
   };
 
   const removeStory = async (id) => {
+    if (viewing) return READ_ONLY;
     if (isReal) {
       const r = await db.deleteStory(id);
       if (r.error) return r;
@@ -159,6 +174,7 @@ export default function ProviderRoot() {
   };
 
   const addJob = async (form) => {
+    if (viewing) return READ_ONLY;
     if (isReal) {
       const r = await db.createJob(business.id, form);
       if (r.error) return r;
@@ -170,6 +186,7 @@ export default function ProviderRoot() {
   };
 
   const closeJob = async (id) => {
+    if (viewing) return READ_ONLY;
     if (isReal) {
       const r = await db.closeJob(id);
       if (r.error) return r;
@@ -180,6 +197,7 @@ export default function ProviderRoot() {
 
   /** Responde a un cliente. Devuelve {} o { error }. */
   const sendMessage = async (conversationId, text) => {
+    if (viewing) return READ_ONLY;
     if (isReal) return chatSend(conversationId, text);
     patch({
       conversations: conversations.map((c) =>
@@ -235,14 +253,15 @@ export default function ProviderRoot() {
 
   const value = {
     isReal,
-    accountEmail: isReal ? session?.user.email ?? '' : 'carniceria.elbuencorte@correo.com',
+    viewing,
+    accountEmail: viewing ? '' : isReal ? session?.user.email ?? '' : 'carniceria.elbuencorte@correo.com',
     business,
     catalog,
     stories,
     jobs,
     payouts,
     conversations,
-    chatLoaded: isReal ? chat.loaded : true,
+    chatLoaded: isReal && !viewing ? chat.loaded : true,
     myOrders,
     stats,
     nav,
@@ -256,7 +275,7 @@ export default function ProviderRoot() {
     addJob,
     closeJob,
     sendMessage,
-    markRead,
+    markRead: viewing ? () => {} : markRead,
   };
 
   return (

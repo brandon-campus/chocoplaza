@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom';
 import { Clock, Loader2, ShieldAlert } from 'lucide-react';
 import { DEMO_MODE } from '../lib/supabase';
 import { useAuth } from './AuthProvider';
+import { useViewAs } from './ViewAs';
 import { HOME_BY_ROLE, type Role } from './types';
 
 /**
@@ -12,6 +13,7 @@ import { HOME_BY_ROLE, type Role } from './types';
 export default function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
   const { session, profile, verification, loading, signOut } = useAuth();
   const location = useLocation();
+  const { viewAs } = useViewAs();
 
   if (loading) {
     return (
@@ -39,6 +41,9 @@ export default function RequireRole({ role, children }: { role: Role; children: 
       </AuthMessage>
     );
   }
+
+  // El admin en "Ver como" entra al panel del negocio o del domiciliario que eligió (solo lectura)
+  if (profile.role === 'admin' && viewAs?.kind === role) return <>{children}</>;
 
   if (profile.role !== role) {
     if (role === 'comprador') {

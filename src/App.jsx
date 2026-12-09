@@ -31,7 +31,12 @@ import {
 } from './panels/provider/ProviderAccount';
 import { CourierDelivery, CourierHistory, CourierHome, CourierOffer, CourierRoot } from './panels/courier/Courier';
 import {
+  AdminAppearance,
+  AdminBusinessDetail,
   AdminBusinesses,
+  AdminBuyerDetail,
+  AdminCourierDetail,
+  AdminStats,
   AdminContent,
   AdminHome,
   AdminOrders,
@@ -124,11 +129,16 @@ export default function App() {
         }
       >
         <Route index element={<AdminHome />} />
+        <Route path="estadisticas" element={<AdminStats />} />
         <Route path="negocios" element={<AdminBusinesses />} />
+        <Route path="negocios/:id" element={<AdminBusinessDetail />} />
+        <Route path="domiciliarios/:id" element={<AdminCourierDetail />} />
+        <Route path="compradores/:id" element={<AdminBuyerDetail />} />
         <Route path="usuarios" element={<AdminUsers />} />
         <Route path="pedidos" element={<AdminOrders />} />
         <Route path="pagos" element={<AdminPayments />} />
         <Route path="contenido" element={<AdminContent />} />
+        <Route path="apariencia" element={<AdminAppearance />} />
       </Route>
 
       <Route path="demo" element={<DemoRoles />} />

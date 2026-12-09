@@ -11,17 +11,23 @@ import { initInteractions } from './lib/interactions';
 initInteractions();
 import { AppStateByUser } from './state/AppState.jsx';
 import { AuthProvider } from './auth/AuthProvider';
+import { ViewAsProvider } from './auth/ViewAs';
 import { CatalogProvider } from './state/Catalog.jsx';
+import { SiteContentProvider } from './state/SiteContent.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <CatalogProvider>
-          <AppStateByUser>
-            <App />
-          </AppStateByUser>
-        </CatalogProvider>
+        <ViewAsProvider>
+          <SiteContentProvider>
+            <CatalogProvider>
+              <AppStateByUser>
+                <App />
+              </AppStateByUser>
+            </CatalogProvider>
+          </SiteContentProvider>
+        </ViewAsProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

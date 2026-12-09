@@ -1,33 +1,40 @@
 // Panel del administrador con datos reales de Supabase (las políticas RLS dejan al admin leer y moderar todo).
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Bot, Building2, Loader2, ShieldCheck, Store, Users, Wallet } from 'lucide-react';
+import {
+  Activity,
+  AlertTriangle,
+  BarChart3,
+  Bike,
+  Bot,
+  Building2,
+  CheckCircle2,
+  Images,
+  Loader2,
+  Megaphone,
+  Package,
+  ShieldCheck,
+  Store,
+  Type,
+  UserPlus,
+  Users,
+  Wallet,
+} from 'lucide-react';
+import welcomeImg from '../../assets/story_rio.jpg';
+import { useAuth } from '../../auth/AuthProvider';
 import { supabase } from '../../lib/supabase';
-import { money } from '../../lib/format';
+import { greeting, money } from '../../lib/format';
 import { COMMISSION_RATE } from '../../data/panelMock';
 import { useApp } from '../../state/AppState';
 import { useCatalog } from '../../state/Catalog';
 import { EmptyState, PageHeader } from '../../components/ui';
 import BarChart from '../BarChart';
 import { StatTile, Switch } from '../shared';
+import { STATUS, VERIFICATION, fmtDate } from './adminShared';
 
 const RealAdminContext = createContext(null);
 // eslint-disable-next-line react-refresh/only-export-components
 export const useRealAdmin = () => useContext(RealAdminContext);
-
-const STATUS = {
-  pendiente_pago: 'Pendiente de pago',
-  pagado: 'Pago aprobado',
-  en_preparacion: 'En preparación',
-  listo: 'Listo para recoger',
-  asignado: 'Domiciliario asignado',
-  en_camino: 'En camino',
-  entregado: 'Entregado',
-  cancelado: 'Cancelado',
-  reembolsado: 'Reembolsado',
-};
-const VERIFICATION = { pendiente: 'Por verificar', verificado: 'Verificado', rechazado: 'Rechazado', suspendido: 'Suspendido' };
-const fmtDate = (iso) => new Date(iso).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
 
 async function loadAll() {
   const since = new Date(Date.now() - 7 * 86400000).toISOString();
@@ -71,6 +78,23 @@ export function RealAdminProvider({ children }) {
     reload();
   }, [reload]);
 
+  // En vivo: cada pedido nuevo o cambio de estado recarga el panel (agrupando ráfagas de cambios)
+  useEffect(() => {
+    let timer;
+    const channel = supabase
+      .channel('admin-orders')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (payload) => {
+        if (payload.eventType === 'INSERT' && payload.new?.code && payload.new.status !== 'pendiente_pago') showToast({ text: `Nuevo pedido ${payload.new.code}` });
+        clearTimeout(timer);
+        timer = setTimeout(reload, 1500);
+      })
+      .subscribe();
+    return () => {
+      clearTimeout(timer);
+      supabase.removeChannel(channel);
+    };
+  }, [reload, showToast]);
+
   /** Actualiza una fila y recarga; el catálogo público también se refresca (verificaciones, planes). */
   const update = async (table, match, changes, okText) => {
     const { error } = await supabase.from(table).update(changes).match(match);
@@ -96,7 +120,7 @@ export function RealAdminProvider({ children }) {
   const profileName = (id) => data.profiles.find((p) => p.id === id)?.full_name || '—';
 
   return (
-    <RealAdminContext.Provider value={{ ...data, update, businessName, profileName }}>{children}</RealAdminContext.Provider>
+    <RealAdminContext.Provider value={{ ...data, update, reload, businessName, profileName }}>{children}</RealAdminContext.Provider>
   );
 }
 
@@ -118,8 +142,41 @@ function weekStats(orders, loadedAt) {
   return { weekOrders, perDay };
 }
 
+const NOT_SALES = ['pendiente_pago', 'cancelado', 'reembolsado'];
+
+/** Hace cuánto pasó algo, respecto del momento de la carga. */
+function ago(iso, now) {
+  const min = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60000));
+  if (min < 1) return 'ahora';
+  if (min < 60) return `hace ${min} min`;
+  if (min < 1440) return `hace ${Math.round(min / 60)} h`;
+  return fmtDate(iso);
+}
+
+/** Lo último que pasó en la plataforma: pedidos, entregas y registros. */
+function recentActivity({ orders, businesses, profiles, businessName }) {
+  const items = [];
+  for (const o of orders.slice(0, 40)) {
+    if (o.status === 'pendiente_pago') continue;
+    items.push({ id: `o${o.id}`, at: o.created_at, icon: Package, to: '/admin/pedidos', text: <>Pedido <strong>{o.code}</strong> en {businessName(o.business_id)} · {money(o.subtotal)}</> });
+    if (o.status === 'entregado' && o.delivered_at)
+      items.push({ id: `d${o.id}`, at: o.delivered_at, icon: CheckCircle2, ok: true, to: '/admin/pedidos', text: <>Pedido <strong>{o.code}</strong> entregado</> });
+  }
+  for (const b of businesses.slice(0, 15))
+    items.push({ id: `b${b.id}`, at: b.created_at, icon: Store, to: `/admin/negocios/${b.id}`, text: <>Se registró el negocio <strong>{b.name}</strong></> });
+  for (const p of profiles.slice(0, 30)) {
+    if (p.role === 'domiciliario')
+      items.push({ id: `p${p.id}`, at: p.created_at, icon: Bike, to: `/admin/domiciliarios/${p.id}`, text: <>Nuevo domiciliario <strong>{p.full_name || 'sin nombre'}</strong></> });
+    else if (p.role === 'comprador')
+      items.push({ id: `p${p.id}`, at: p.created_at, icon: UserPlus, to: `/admin/compradores/${p.id}`, text: <>Nuevo comprador <strong>{p.full_name || 'sin nombre'}</strong></> });
+  }
+  return items.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 8);
+}
+
 export function RealAdminHome() {
-  const { businesses, profiles, couriers, orders, assistantMessages, proUsers, loadedAt } = useRealAdmin();
+  const data = useRealAdmin();
+  const { businesses, profiles, couriers, orders, assistantMessages, proUsers, loadedAt } = data;
+  const { profile } = useAuth();
   const pendingBiz = businesses.filter((b) => b.verification === 'pendiente');
   const pendingCouriers = couriers.filter((c) => c.verification === 'pendiente');
   const buyers = profiles.filter((p) => p.role === 'comprador');
@@ -127,10 +184,72 @@ export function RealAdminHome() {
   const volume = weekOrders.reduce((s, o) => s + o.subtotal, 0);
   const commission = weekOrders.reduce((s, o) => s + o.commission, 0);
   const waiting = orders.filter((o) => o.status === 'listo' && !o.courier_id);
+  const inProgress = orders.filter((o) => ['pagado', 'en_preparacion', 'listo', 'asignado', 'en_camino'].includes(o.status));
+
+  // Ventas de hoy contra las de ayer
+  const day = (offset) => new Date(loadedAt - offset * 86400000).toDateString();
+  const salesOn = (d) => orders.filter((o) => !NOT_SALES.includes(o.status) && new Date(o.created_at).toDateString() === d).reduce((s, o) => s + o.subtotal, 0);
+  const today = salesOn(day(0));
+  const yesterday = salesOn(day(1));
+  const change = yesterday > 0 ? Math.round(((today - yesterday) / yesterday) * 100) : null;
+
+  const firstName = (profile?.full_name ?? '').split(' ')[0];
+  const activity = recentActivity(data);
+  const quick = [
+    { to: '/admin/negocios', icon: ShieldCheck, title: 'Verificar negocios', text: 'Revisa y aprueba a los que esperan', count: pendingBiz.length },
+    { to: '/admin/usuarios', icon: Bike, title: 'Domiciliarios', text: 'Verifica, suspende o mira su panel', count: pendingCouriers.length },
+    { to: '/admin/apariencia#portada', icon: Images, title: 'Fotos de portada', text: 'Sube imágenes de la región' },
+    { to: '/admin/apariencia#textos', icon: Type, title: 'Textos de la app', text: 'Bienvenida, Choco y banners' },
+    { to: '/admin/apariencia#anuncio', icon: Megaphone, title: 'Publicar un anuncio', text: 'Una barra para toda la app' },
+    { to: '/admin/estadisticas', icon: BarChart3, title: 'Estadísticas', text: 'Ventas, despachos y exportar' },
+  ];
 
   return (
     <div className="page">
-      <PageHeader title="Resumen de la plataforma" subtitle="Últimos 7 días" back={false} />
+      <section className="admin-welcome" style={{ '--welcome-img': `url(${welcomeImg})` }}>
+        <div>
+          <p className="t-label-md">{greeting(new Date(loadedAt))}</p>
+          <h1 className="t-headline-lg">{firstName ? `Hola, ${firstName}` : 'Hola'}. Así va la plataforma ahora.</h1>
+          <div className="live-strip" aria-live="polite">
+            <span className="live-pill">
+              <span className="live-dot" aria-hidden="true" /> En vivo
+            </span>
+            <span className="live-pill">
+              <Package size={14} /> {inProgress.length} en curso
+            </span>
+            <span className={`live-pill ${waiting.length ? 'warn' : ''}`}>
+              <Bike size={14} /> {waiting.length} sin domiciliario
+            </span>
+            <span className="live-pill">
+              <Wallet size={14} /> Hoy {money(today)}
+              {change !== null && (
+                <span className={change >= 0 ? 'up' : 'down'}>
+                  {change >= 0 ? '▲' : '▼'} {Math.abs(change)} % vs ayer
+                </span>
+              )}
+            </span>
+          </div>
+        </div>
+        <Link to="/admin/estadisticas" className="btn btn-ghost btn-sm">
+          <BarChart3 size={16} /> Ver estadísticas
+        </Link>
+      </section>
+
+      <div className="quick-actions">
+        {quick.map(({ to, icon: Icon, title, text, count }) => (
+          <Link key={to} to={to} className="card quick-action">
+            <span className="quick-action-icon">
+              <Icon size={20} />
+            </span>
+            <span>
+              <strong className="t-label-lg">{title}</strong>
+              <span className="t-body-sm muted">{text}</span>
+            </span>
+            {count > 0 && <span className="count">{count}</span>}
+          </Link>
+        ))}
+      </div>
+
       <div className="stat-grid four">
         <StatTile icon={Store} label="Negocios verificados" value={businesses.filter((b) => b.verification === 'verificado').length} hint={`${pendingBiz.length} por verificar`} />
         <StatTile icon={Users} label="Compradores registrados" value={buyers.length} hint={`${proUsers.size} con PRO`} />
@@ -138,16 +257,40 @@ export function RealAdminHome() {
         <StatTile icon={Building2} label="Comisión de la semana" value={money(commission)} />
       </div>
       <div className="admin-two">
-        <section className="card">
-          {perDay.some((d) => d.orders > 0) ? (
-            <BarChart data={perDay} xKey="day" yKey="orders" title="Pedidos entregados por día" valueLabel="Pedidos" />
-          ) : (
-            <>
-              <h2 className="t-headline-sm">Pedidos entregados por día</h2>
-              <p className="t-body-md muted">Todavía no hay pedidos entregados. El gráfico aparece con los primeros pedidos.</p>
-            </>
-          )}
-        </section>
+        <div className="stack">
+          <section className="card">
+            {perDay.some((d) => d.orders > 0) ? (
+              <BarChart data={perDay} xKey="day" yKey="orders" title="Pedidos entregados por día" valueLabel="Pedidos" />
+            ) : (
+              <>
+                <h2 className="t-headline-sm">Pedidos entregados por día</h2>
+                <p className="t-body-md muted">Todavía no hay pedidos entregados. El gráfico aparece con los primeros pedidos.</p>
+              </>
+            )}
+          </section>
+          <section className="card">
+            <h2 className="t-headline-sm card-title">
+              <Activity size={18} /> Actividad reciente
+            </h2>
+            {activity.length === 0 ? (
+              <p className="t-body-sm muted">Todavía no hay movimiento.</p>
+            ) : (
+              <ul className="activity-list">
+                {activity.map((a) => (
+                  <li key={a.id} className="activity-new">
+                    <span className={`activity-icon ${a.ok ? 'ok' : ''}`}>
+                      <a.icon size={14} />
+                    </span>
+                    <Link to={a.to} className="activity-text t-body-sm link-plain">
+                      {a.text}
+                    </Link>
+                    <span className="t-body-sm muted">{ago(a.at, loadedAt)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
         <div className="stack">
           <section className="card">
             <h2 className="t-headline-sm card-title">
@@ -185,7 +328,9 @@ export function RealAdminHome() {
             <p className="t-body-md">
               <strong className="tnum">{assistantMessages}</strong> mensajes en los últimos 7 días
             </p>
-            <p className="t-body-sm muted">El uso y el costo se registran cuando se conecte la versión con IA (fase 8).</p>
+            <Link to="/admin/apariencia#textos" className="t-body-sm link-plain">
+              Cambiar el saludo de Choco
+            </Link>
           </section>
         </div>
       </div>
@@ -228,7 +373,9 @@ export function RealAdminBusinesses() {
               {list.map((b) => (
                 <tr key={b.id}>
                   <td>
-                    <strong>{b.name}</strong>
+                    <Link to={`/admin/negocios/${b.id}`} className="link-plain">
+                      <strong>{b.name}</strong>
+                    </Link>
                     <div className="t-body-sm muted">
                       {b.subcategory || b.category} · {b.zone || 'Sin barrio'} · {b.phone || 'Sin teléfono'}
                     </div>
@@ -319,7 +466,9 @@ export function RealAdminUsers() {
               {buyers.map((u) => (
                 <tr key={u.id}>
                   <td>
-                    <strong>{u.full_name || '—'}</strong>
+                    <Link to={`/admin/compradores/${u.id}`} className="link-plain">
+                      <strong>{u.full_name || '—'}</strong>
+                    </Link>
                   </td>
                   <td>{u.phone || '—'}</td>
                   <td>{fmtDate(u.created_at)}</td>
@@ -348,7 +497,9 @@ export function RealAdminUsers() {
               {courierRows.map((c) => (
                 <tr key={c.profile_id}>
                   <td>
-                    <strong>{c.profile?.full_name || '—'}</strong>
+                    <Link to={`/admin/domiciliarios/${c.profile_id}`} className="link-plain">
+                      <strong>{c.profile?.full_name || '—'}</strong>
+                    </Link>
                     <div className="t-body-sm muted">{c.profile?.phone}</div>
                   </td>
                   <td>{c.document_id || '—'}</td>
@@ -414,14 +565,26 @@ export function RealAdminOrders() {
                     <strong>{o.code}</strong>
                     <div className="t-body-sm muted">{fmtDate(o.created_at)}</div>
                   </td>
-                  <td>{businessName(o.business_id)}</td>
+                  <td>
+                    <Link to={`/admin/negocios/${o.business_id}`} className="link-plain">
+                      {businessName(o.business_id)}
+                    </Link>
+                  </td>
                   <td>{o.customer_name || '—'}</td>
                   <td className="num">{money(o.total)}</td>
                   <td className="num">{money(o.commission)}</td>
                   <td>
                     <span className={`status-chip status-${o.status}`}>{STATUS[o.status]}</span>
                   </td>
-                  <td>{o.courier_id ? profileName(o.courier_id) : <span className="muted">—</span>}</td>
+                  <td>
+                    {o.courier_id ? (
+                      <Link to={`/admin/domiciliarios/${o.courier_id}`} className="link-plain">
+                        {profileName(o.courier_id)}
+                      </Link>
+                    ) : (
+                      <span className="muted">—</span>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -466,7 +629,9 @@ export function RealAdminPayments() {
                 {payouts.map((p) => (
                   <tr key={p.id}>
                     <td>
-                      <strong>{businessName(p.business_id)}</strong>
+                      <Link to={`/admin/negocios/${p.business_id}`} className="link-plain">
+                        <strong>{businessName(p.business_id)}</strong>
+                      </Link>
                     </td>
                     <td>
                       {fmtDate(p.period_start)} – {fmtDate(p.period_end)}

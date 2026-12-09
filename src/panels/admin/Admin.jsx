@@ -1,11 +1,13 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
+  BarChart3,
   Bike,
   Bot,
   Building2,
   LayoutDashboard,
+  Palette,
   Megaphone,
   Package,
   ShieldCheck,
@@ -28,6 +30,10 @@ import { useApp } from '../../state/AppState';
 import { PageHeader } from '../../components/ui';
 import PanelLayout from '../PanelLayout';
 import { useAuth } from '../../auth/AuthProvider';
+import { useViewAs } from '../../auth/ViewAs';
+import { RealAdminStats } from './AdminStats';
+import { RealAdminAppearance } from './AdminAppearance';
+import { RealAdminBusinessDetail, RealAdminBuyerDetail, RealAdminCourierDetail } from './AdminDetail';
 import {
   RealAdminBusinesses,
   RealAdminContent,
@@ -55,6 +61,7 @@ function DemoAdminRoot() {
 
   const nav = [
     { to: '/admin', label: 'Resumen', icon: LayoutDashboard, end: true },
+    { to: '/admin/estadisticas', label: 'Estadísticas', icon: BarChart3 },
     { to: '/admin/negocios', label: 'Negocios', icon: Store, count: pending.length },
     { to: '/admin/usuarios', label: 'Usuarios y domiciliarios', icon: Users, count: courierList.filter((c) => c.status === 'pendiente').length },
     { to: '/admin/pedidos', label: 'Pedidos', icon: Package },
@@ -640,15 +647,24 @@ const useIsRealAdmin = () => useAuth().profile?.role === 'admin';
 
 const REAL_NAV = [
   { to: '/admin', label: 'Resumen', icon: LayoutDashboard, end: true },
+  { to: '/admin/estadisticas', label: 'Estadísticas', icon: BarChart3 },
   { to: '/admin/negocios', label: 'Negocios', icon: Store },
   { to: '/admin/usuarios', label: 'Usuarios y domiciliarios', icon: Users },
   { to: '/admin/pedidos', label: 'Pedidos', icon: Package },
   { to: '/admin/pagos', label: 'Pagos y conciliación', icon: Wallet },
-  { to: '/admin/contenido', label: 'Contenido', icon: Megaphone },
+  { to: '/admin/contenido', label: 'Moderación de contenido', short: 'Moderación', icon: Megaphone },
+  { to: '/admin/apariencia', label: 'Apariencia y contenido', icon: Palette },
 ];
 
 export function AdminRoot() {
   const { profile } = useAuth();
+  const { active: viewingAs, stop: stopViewAs } = useViewAs();
+  // Al volver al panel de admin se cierra el "Ver como" que haya quedado abierto. Se mira solo al montar,
+  // para no cerrar el que se abre desde una ficha justo antes de navegar al otro panel.
+  const [wasViewing] = useState(viewingAs);
+  useEffect(() => {
+    if (wasViewing) stopViewAs();
+  }, [wasViewing, stopViewAs]);
   if (profile?.role !== 'admin') return <DemoAdminRoot />;
   return (
     <RealAdminProvider>
@@ -662,3 +678,19 @@ export const AdminUsers = () => (useIsRealAdmin() ? <RealAdminUsers /> : <DemoAd
 export const AdminOrders = () => (useIsRealAdmin() ? <RealAdminOrders /> : <DemoAdminOrders />);
 export const AdminPayments = () => (useIsRealAdmin() ? <RealAdminPayments /> : <DemoAdminPayments />);
 export const AdminContent = () => (useIsRealAdmin() ? <RealAdminContent /> : <DemoAdminContent />);
+
+/** Pantallas que solo existen con datos reales: en la demo se explica en vez de mostrar datos inventados. */
+function RealOnly({ children }) {
+  if (useIsRealAdmin()) return children;
+  return (
+    <div className="page">
+      <PageHeader title="Disponible con cuenta de administrador" back={false} />
+      <p className="card t-body-md muted">Las estadísticas, las fichas y la apariencia trabajan con los datos reales de la plataforma. Ingresa con una cuenta de administrador para verlas.</p>
+    </div>
+  );
+}
+export const AdminStats = () => <RealOnly><RealAdminStats /></RealOnly>;
+export const AdminBusinessDetail = () => <RealOnly><RealAdminBusinessDetail /></RealOnly>;
+export const AdminCourierDetail = () => <RealOnly><RealAdminCourierDetail /></RealOnly>;
+export const AdminBuyerDetail = () => <RealOnly><RealAdminBuyerDetail /></RealOnly>;
+export const AdminAppearance = () => <RealOnly><RealAdminAppearance /></RealOnly>;

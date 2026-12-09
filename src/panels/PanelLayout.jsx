@@ -5,6 +5,9 @@ import { useApp } from '../state/AppState';
 import { useAuth } from '../auth/AuthProvider';
 import { DEMO_MODE } from '../lib/supabase';
 import { usePrivatePage } from '../lib/seo';
+import { useViewAs } from '../auth/ViewAs';
+import ViewAsBanner from './ViewAsBanner';
+import { BrandMark, BrandName } from '../state/SiteContent';
 
 /**
  * Layout de los paneles de negocio, domiciliario y administrador.
@@ -17,6 +20,8 @@ export default function PanelLayout({ variant, label, nav, mobileNav = nav, user
   const location = useLocation();
   const { toast } = useApp();
   const { signOut } = useAuth();
+  const { active: viewAsActive } = useViewAs();
+  const viewing = viewAsActive && variant !== 'admin';
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -30,9 +35,9 @@ export default function PanelLayout({ variant, label, nav, mobileNav = nav, user
       {showSidebar && (
         <aside className="sidebar">
           <div className="logo panel-logo">
-            <span className="logo-mark" aria-hidden="true" />
+            <BrandMark />
             <span>
-              <span className="logo-text">Choco Plaza</span>
+              <BrandName />
               <small className="panel-label">{label}</small>
             </span>
           </div>
@@ -61,12 +66,13 @@ export default function PanelLayout({ variant, label, nav, mobileNav = nav, user
       )}
 
       <div className="main">
+        {viewing && <ViewAsBanner />}
         <header className="topbar panel-topbar">
           <div className="topbar-mobile-brand">
             <div className="logo">
-              <span className="logo-mark" aria-hidden="true" />
+              <BrandMark />
               <span>
-                <span className="logo-text">Choco Plaza</span>
+                <BrandName />
                 <small className="panel-label">{label}</small>
               </span>
             </div>
@@ -75,7 +81,7 @@ export default function PanelLayout({ variant, label, nav, mobileNav = nav, user
             <strong className="t-label-lg">{user.name}</strong>
             <span className="t-body-sm muted">{user.role}</span>
           </div>
-          {DEMO_MODE ? (
+          {viewing ? null : DEMO_MODE ? (
             <Link to="/demo" className="icon-btn demo-switch-mobile" aria-label="Cambiar de rol (demo)">
               <Repeat size={20} />
             </Link>

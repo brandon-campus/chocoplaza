@@ -123,7 +123,7 @@ html { scroll-behavior: smooth; }
 [data-scrolled] .topbar { box-shadow: 0 6px 24px -10px rgba(4, 36, 36, 0.55); }
 
 /* ---------- Inicio: parallax de la portada ---------- */
-.motion .hero-img {
+.motion .hero-slides {
   transform: translateY(calc(var(--scroll-y, 0px) * 0.35)) scale(1.08);
   will-change: transform;
 }
@@ -223,5 +223,6 @@ img.img-ready { opacity: 1; transition: opacity 0.45s var(--ease-out); }
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .motion .hero-img { transform: none; }
+  .motion .hero-slides { transform: none; }
+  .hero-slide.is-active { animation: none; }
 }

@@ -8,6 +8,7 @@ import { money, normalize } from '../lib/format';
 import { useApp } from '../state/AppState';
 import { useAuth } from '../auth/AuthProvider';
 import { Img, OpenStatus, VerifiedBadge } from './ui';
+import { useSite } from '../state/SiteContent';
 
 // Con sesión, cada mensaje se envía por POST al webhook de n8n y se muestra la respuesta que
 // devuelve ese mismo webhook. Las preguntas por pedidos se responden aquí con los pedidos propios.
@@ -122,6 +123,7 @@ const SUGGESTIONS = ['¿Dónde compro carne hoy?', 'Necesito un electricista', '
 export default function ChocoAssistant() {
   const { assistantOpen, setAssistantOpen, user, myOrders: orders } = useApp();
   const { profile } = useAuth();
+  const { texts } = useSite().content;
   const withAI = Boolean(profile);
   // Sin sesión no se conversa: el asistente con IA necesita la cuenta. Solo el modo demo usa la búsqueda local.
   const canChat = withAI || DEMO_MODE;
@@ -129,9 +131,9 @@ export default function ChocoAssistant() {
   const catalog = useCatalog();
   const { getBusiness } = catalog;
   const conversationRef = useRef('');
-  const [messages, setMessages] = useState([
-    { from: 'choco', text: `Hola${user.firstName ? `, ${user.firstName}` : ''}. Soy Choco. Te ayudo a encontrar negocios, productos y servicios de Quibdó, o a ver cómo va tu pedido.` },
-  ]);
+  // El saludo se arma al mostrarlo: así usa el texto que el admin tenga configurado en ese momento
+  const [messages, setMessages] = useState([{ from: 'choco', greeting: true }]);
+  const greetingText = `Hola${user.firstName ? `, ${user.firstName}` : ''}. ${texts.chocoGreeting}`;
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
   const listRef = useRef(null);
@@ -209,10 +211,7 @@ export default function ChocoAssistant() {
             <div className="assistant-messages">
               <div className="bubble-row">
                 <div className="bubble bubble-them">
-                  <p className="t-body-md">
-                    Hola, soy Choco. Te ayudo a encontrar negocios, productos y servicios de Quibdó. Para hablar conmigo,
-                    ingresa a tu cuenta o crea una gratis.
-                  </p>
+                  <p className="t-body-md">{texts.chocoInvite}</p>
                 </div>
               </div>
             </div>
@@ -235,7 +234,7 @@ export default function ChocoAssistant() {
               {messages.map((m, i) => (
                 <div key={i} className={`bubble-row ${m.from === 'user' ? 'mine' : ''}`}>
                   <div className={`bubble ${m.from === 'user' ? 'bubble-me' : 'bubble-them'}`}>
-                    <p className="t-body-md">{m.text}</p>
+                    <p className="t-body-md">{m.greeting ? greetingText : m.text}</p>
                   </div>
                   {m.businesses?.map((b) => (
                     <button key={b.id} className="assistant-card" onClick={() => go(`/negocio/${b.id}`)}>

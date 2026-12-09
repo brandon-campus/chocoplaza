@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Briefcase, ChevronRight, Lock, Search, Store } from 'lucide-react';
-import heroImg from '../assets/story_rio.jpg';
+import HeroCarousel from '../components/HeroCarousel';
+import { useSite } from '../state/SiteContent';
 import { useCatalog } from '../state/Catalog';
 import { greeting } from '../lib/format';
 import { useApp } from '../state/AppState';
@@ -14,6 +15,8 @@ export default function Home() {
   useSeo();
   const { user, pro } = useApp();
   const { businesses, categories, products, sortByPlan, stories, loading, error } = useCatalog();
+  const { content, slides } = useSite();
+  const t = content.texts;
   const navigate = useNavigate();
   const [q, setQ] = useState('');
   const promos = products.filter((p) => p.variants?.some((v) => v.oldPrice));
@@ -21,15 +24,14 @@ export default function Home() {
 
   return (
     <div className="page home">
-      <section className="hero">
-        <img src={heroImg} alt="" className="hero-img" />
+      <HeroCarousel slides={slides}>
         <div className="hero-overlay">
-          <p className="t-label-md hero-kicker">Quibdó, Chocó</p>
+          <p className="t-label-md hero-kicker">{t.heroKicker}</p>
           <h1 className="t-headline-xl">
             ¡{greeting()}
             {user.firstName ? `, ${user.firstName}` : ''}!
           </h1>
-          <p className="t-body-lg">¿Qué necesitas hoy? Pide a los negocios de tu ciudad sin salir de casa.</p>
+          <p className="t-body-lg">{t.heroSubtitle}</p>
           <form
             className="hero-search"
             role="search"
@@ -39,13 +41,13 @@ export default function Home() {
             }}
           >
             <Search size={20} />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Carne, almuerzo, electricista…" aria-label="Buscar" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.searchPlaceholder} aria-label="Buscar" />
             <button type="submit" className="btn btn-primary btn-sm">
               Buscar
             </button>
           </form>
         </div>
-      </section>
+      </HeroCarousel>
 
       {error && (
         <div className="notice warn">
@@ -107,8 +109,8 @@ export default function Home() {
             <Briefcase size={24} />
           </span>
           <span className="banner-text">
-            <strong className="t-label-lg">Ofertas de empleo en Quibdó</strong>
-            <span className="t-body-sm">Los negocios de Choco Plaza publican sus vacantes aquí.</span>
+            <strong className="t-label-lg">{t.bannerJobsTitle}</strong>
+            <span className="t-body-sm">{t.bannerJobsText}</span>
           </span>
           {pro ? <ChevronRight size={20} /> : <span className="pro-pill"><Lock size={12} /> PRO</span>}
         </Link>
@@ -117,8 +119,8 @@ export default function Home() {
             <Store size={24} />
           </span>
           <span className="banner-text">
-            <strong className="t-label-lg">¿Tienes un negocio?</strong>
-            <span className="t-body-sm">Vende en Choco Plaza y recibe pedidos pagados. Se registra con una cuenta de negocio aparte.</span>
+            <strong className="t-label-lg">{t.bannerSellTitle}</strong>
+            <span className="t-body-sm">{t.bannerSellText}</span>
           </span>
           <ChevronRight size={20} />
         </div>
