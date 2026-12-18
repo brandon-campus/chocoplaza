@@ -177,3 +177,8 @@ Reporte del cliente (reunión del 4 dic): intentó recuperar su cuenta y termin�
 * Reporte: al hacer scroll, la barra de navegación inferior se despegaba del borde. No se reprodujo con la app tal cual en Chrome emulando un celular; sí al agregar contenido más ancho que la pantalla, que agranda la página y saca la barra de su lugar.
 * Arreglo (`src/styles/app.css`): en celular el contenido ya no puede ensanchar la página (`overflow-x: clip` en `.main`), la barra mide siempre lo mismo aunque cambie el área segura, y su fondo sigue por debajo del borde.
 * Falta confirmarlo en el teléfono donde se vio, también con sesión iniciada y con la app instalada.
+
+## 18. Historias agrupadas por negocio (18 dic 2026)
+* La fila del inicio muestra un solo círculo por negocio, con la foto de portada (todavía no hay un logo propio por negocio). Al tocarlo se ven sus historias de la más vieja a la más nueva, empezando por la primera sin ver; al terminar sigue con el próximo negocio.
+* El anillo de color indica que quedan historias sin ver; en gris, que ya se vieron todas. Los negocios con historias sin ver van primero. El perfil del negocio usa el mismo anillo.
+* Lo visto se guarda en el dispositivo, por cuenta, y para los compradores también se lee de `story_views` (`src/state/stories.js`). No cambió la base de datos ni el contador de vistas del negocio.

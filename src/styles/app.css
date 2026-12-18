@@ -625,6 +625,7 @@ fieldset {
   padding: 3px;
   background: conic-gradient(var(--primary), var(--accent), var(--primary));
 }
+.story-ring.is-seen { background: var(--border-strong); }
 .story-ring img,
 .story-ring .img-fallback {
   width: 100%;
@@ -842,6 +843,10 @@ fieldset {
   padding: 8px 8px 8px 16px;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
+.story-author { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.story-author-photo { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+.story-author-photo img,
+.story-author-photo .img-fallback { width: 100%; height: 100%; object-fit: cover; }
 .story-tap { position: absolute; top: 80px; bottom: 140px; width: 40%; z-index: 2; }
 .story-tap.left { left: 0; }
 .story-tap.right { right: 0; }
@@ -881,6 +886,7 @@ fieldset {
   box-shadow: var(--shadow-2);
 }
 .business-avatar.has-story { box-shadow: 0 0 0 3px var(--primary), var(--shadow-2); cursor: pointer; }
+.business-avatar.has-story.is-seen { box-shadow: 0 0 0 3px var(--border-strong), var(--shadow-2); }
 .business-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .business-avatar:disabled { cursor: default; }
 .business-badges { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }

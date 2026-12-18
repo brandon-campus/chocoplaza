@@ -61,6 +61,7 @@ function toStory(row, businessSlug) {
     image: row.image_url,
     caption: row.caption,
     featured: row.is_featured,
+    createdAt: row.created_at,
     time: min < 60 ? `Hace ${Math.max(1, min)} min` : `Hace ${Math.round(min / 60)} h`,
   };
 }

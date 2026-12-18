@@ -5,6 +5,7 @@ import { useCatalog } from '../state/Catalog';
 import { useStartChat } from '../state/useStartChat';
 import { Img, OpenStatus, PageLoader, ProductCard, VerifiedBadge } from '../components/ui';
 import { StoryViewer } from '../components/Stories';
+import { groupStories, unseenCount, useSeenStories } from '../state/stories';
 import { SITE_URL, useSeo } from '../lib/seo';
 
 // Tipo de schema.org según la categoría y el rubro del negocio
@@ -45,6 +46,7 @@ export default function Business() {
   const navigate = useNavigate();
   const [startChat, opening] = useStartChat();
   const { getBusiness, getCategory, isRequestOnly, productsOf, stories, loading } = useCatalog();
+  const { seen } = useSeenStories();
   const [storyOpen, setStoryOpen] = useState(false);
   const business = getBusiness(id);
   useSeo(businessSeo(business));
@@ -54,7 +56,9 @@ export default function Business() {
   const category = getCategory(business.category);
   const items = productsOf(business.id);
   const requestOnly = isRequestOnly(business);
-  const businessStories = stories.filter((s) => s.businessId === business.id);
+  const storyGroups = groupStories(stories.filter((s) => s.businessId === business.id));
+  const hasStories = storyGroups.length > 0;
+  const allSeen = hasStories && unseenCount(storyGroups[0], seen) === 0;
 
   const chat = () => startChat(business.id);
 
@@ -70,10 +74,10 @@ export default function Business() {
       <section className="business-head card">
         <div className="business-head-top">
           <button
-            className={`business-avatar ${businessStories.length ? 'has-story' : ''}`}
-            onClick={() => businessStories.length && setStoryOpen(true)}
-            aria-label={businessStories.length ? 'Ver historia del negocio' : business.name}
-            disabled={!businessStories.length}
+            className={`business-avatar ${hasStories ? 'has-story' : ''} ${allSeen ? 'is-seen' : ''}`}
+            onClick={() => setStoryOpen(true)}
+            aria-label={hasStories ? `Ver historias del negocio${allSeen ? ', ya vistas' : ''}` : business.name}
+            disabled={!hasStories}
           >
             <Img src={business.cover} alt="" />
           </button>
@@ -132,7 +136,7 @@ export default function Business() {
         </div>
       </section>
 
-      {storyOpen && <StoryViewer stories={businessStories} onClose={() => setStoryOpen(false)} />}
+      {storyOpen && <StoryViewer groups={storyGroups} onClose={() => setStoryOpen(false)} />}
     </div>
   );
 }

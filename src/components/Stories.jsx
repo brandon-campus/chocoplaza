@@ -1,101 +1,119 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { useCatalog } from '../state/Catalog';
-import { useAuth } from '../auth/AuthProvider';
-import { supabase } from '../lib/supabase';
+import { firstUnseen, groupStories, unseenCount, useSeenStories } from '../state/stories';
 import { Img } from './ui';
 
 const STORY_MS = 5000;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** Un círculo por negocio. El anillo de color indica que quedan historias sin ver. */
 export function StoriesRow({ stories }) {
   const { getBusiness } = useCatalog();
-  const [openIndex, setOpenIndex] = useState(null);
+  const { seen } = useSeenStories();
+  // Se guarda el orden del momento en que se abrió: al ir viendo historias la fila se reordena por detrás
+  const [open, setOpen] = useState(null);
+  const groups = groupStories(stories)
+    .map((g) => ({ ...g, unseen: unseenCount(g, seen) }))
+    .sort((a, b) => Number(b.unseen > 0) - Number(a.unseen > 0));
   return (
     <>
       <div className="stories-row">
-        {stories.map((story, i) => {
-          const business = getBusiness(story.businessId);
+        {groups.map((group, i) => {
+          const business = getBusiness(group.businessId);
           return (
-            <button key={story.id} className="story-bubble" onClick={() => setOpenIndex(i)} aria-label={`Ver historia de ${business.name}`}>
-              <span className="story-ring">
-                <Img src={story.image} alt="" />
+            <button
+              key={group.businessId}
+              className="story-bubble"
+              onClick={() => setOpen({ groups, start: i })}
+              aria-label={`Ver historias de ${business.name}, ${group.unseen ? `${group.unseen} sin ver` : 'ya vistas'}`}
+            >
+              <span className={`story-ring ${group.unseen ? '' : 'is-seen'}`}>
+                <Img src={business.cover} alt="" />
               </span>
               <span className="t-label-md clamp-2">{business.name}</span>
             </button>
           );
         })}
       </div>
-      {openIndex !== null && <StoryViewer stories={stories} startIndex={openIndex} onClose={() => setOpenIndex(null)} />}
+      {open && <StoryViewer groups={open.groups} startGroup={open.start} onClose={() => setOpen(null)} />}
     </>
   );
 }
 
-export function StoryViewer({ stories, startIndex = 0, onClose }) {
+/** Muestra las historias de un negocio una tras otra; al terminar sigue con el próximo grupo, si hay. */
+export function StoryViewer({ groups, startGroup = 0, onClose }) {
   const { getBusiness } = useCatalog();
-  const { profile } = useAuth();
-  const [index, setIndex] = useState(startIndex);
+  const { seen, markSeen } = useSeenStories();
+  const [{ g, s }, setPosition] = useState(() => ({ g: startGroup, s: firstUnseen(groups[startGroup], seen) }));
   const navigate = useNavigate();
-  const story = stories[index];
-  const business = getBusiness(story.businessId);
+  const { stories, businessId } = groups[g];
+  const story = stories[s];
+  const business = getBusiness(businessId);
 
-  const next = useCallback(() => {
-    if (index < stories.length - 1) setIndex(index + 1);
+  const next = () => {
+    if (s < stories.length - 1) setPosition({ g, s: s + 1 });
+    else if (g < groups.length - 1) setPosition({ g: g + 1, s: firstUnseen(groups[g + 1], seen) });
     else onClose();
-  }, [index, stories.length, onClose]);
-  const prev = () => setIndex(Math.max(0, index - 1));
+  };
+  const prev = () => {
+    if (s > 0) setPosition({ g, s: s - 1 });
+    else if (g > 0) setPosition({ g: g - 1, s: groups[g - 1].stories.length - 1 });
+  };
 
+  // El tiempo depende solo de la historia en pantalla: otros cambios no lo reinician
+  const onTimeout = useEffectEvent(next);
   useEffect(() => {
-    const t = setTimeout(next, STORY_MS);
+    const t = setTimeout(() => onTimeout(), STORY_MS);
     return () => clearTimeout(t);
-  }, [next]);
-
-  // Registra la vista para el contador del negocio: una por comprador y por historia.
-  // Las historias de la demo no tienen uuid y no se registran.
-  const viewerId = profile?.role === 'comprador' ? profile.id : null;
-  useEffect(() => {
-    if (!viewerId || !UUID.test(story.id)) return;
-    supabase
-      .from('story_views')
-      .upsert({ story_id: story.id, viewer_id: viewerId }, { onConflict: 'story_id,viewer_id', ignoreDuplicates: true })
-      .then(() => {});
-  }, [story.id, viewerId]);
+  }, [story.id]);
 
   useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowRight') next();
-      if (e.key === 'ArrowLeft') setIndex((i) => Math.max(0, i - 1));
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [next, onClose]);
+    markSeen(story.id);
+  }, [story.id, markSeen]);
 
-  return (
-    <div className="story-viewer" role="dialog" aria-modal="true" aria-label={`Historia de ${business.name}`}>
+  const onKey = useEffectEvent((e) => {
+    if (e.key === 'Escape') onClose();
+    if (e.key === 'ArrowRight') next();
+    if (e.key === 'ArrowLeft') prev();
+  });
+  useEffect(() => {
+    const listener = (e) => onKey(e);
+    window.addEventListener('keydown', listener);
+    return () => window.removeEventListener('keydown', listener);
+  }, []);
+
+  // Va directo en body: dentro de la página, las animaciones de entrada lo encierran y no cubre la pantalla
+  return createPortal(
+    <div className="story-viewer" role="dialog" aria-modal="true" aria-label={`Historias de ${business.name}`}>
       <div className="story-frame">
         <div className="story-progress">
-          {stories.map((s, i) => (
-            <span key={s.id} className="story-progress-track">
+          {stories.map((item, i) => (
+            <span key={item.id} className="story-progress-track">
               <span
-                className={`story-progress-fill ${i < index ? 'done' : ''} ${i === index ? 'active' : ''}`}
-                style={i === index ? { animationDuration: `${STORY_MS}ms` } : undefined}
-                key={i === index ? `active-${index}` : s.id}
+                key={i === s ? 'active' : 'idle'}
+                className={`story-progress-fill ${i < s ? 'done' : ''} ${i === s ? 'active' : ''}`}
+                style={i === s ? { animationDuration: `${STORY_MS}ms` } : undefined}
               />
             </span>
           ))}
         </div>
         <div className="story-top">
-          <div>
-            <strong className="t-label-lg">{business.name}</strong>
-            <span className="t-body-sm"> · {story.time}</span>
+          <div className="story-author">
+            <span className="story-author-photo">
+              <Img key={businessId} src={business.cover} alt="" />
+            </span>
+            <div>
+              <strong className="t-label-lg">{business.name}</strong>
+              <span className="t-body-sm"> · {story.time}</span>
+            </div>
           </div>
-          <button className="icon-btn on-dark" onClick={onClose} aria-label="Cerrar historia">
+          <button className="icon-btn on-dark" onClick={onClose} aria-label="Cerrar historias">
             <X size={22} />
           </button>
         </div>
-        <Img src={story.image} alt={story.caption} className="story-image" />
+        <Img key={story.id} src={story.image} alt={story.caption} className="story-image" />
         <button className="story-tap left" onClick={prev} aria-label="Historia anterior" />
         <button className="story-tap right" onClick={next} aria-label="Historia siguiente" />
         <div className="story-bottom">
@@ -111,6 +129,7 @@ export function StoryViewer({ stories, startIndex = 0, onClose }) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
