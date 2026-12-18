@@ -163,6 +163,11 @@ fieldset {
 .sidebar { display: none; }
 
 .main { min-width: 0; }
+/* Si algo se sale por el costado, el celular agranda la página y las barras fijas se despegan del borde.
+   Es clip y no hidden para que la barra superior siga siendo sticky. */
+@media (max-width: 1023px) {
+  .main { overflow-x: clip; }
+}
 
 .topbar {
   position: sticky;
@@ -216,18 +221,31 @@ fieldset {
   padding: 16px var(--gutter) calc(var(--bottom-nav-h) + 112px + env(safe-area-inset-bottom));
 }
 
+/* El área segura puede cambiar mientras se hace scroll (Chrome en Android): la barra mide siempre lo mismo,
+   con el valor máximo, y lo que sobra queda por debajo del borde. */
 .bottom-nav {
+  --safe-max: max(env(safe-area-max-inset-bottom, 0px), env(safe-area-inset-bottom, 0px));
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) - var(--safe-max));
   z-index: 40;
-  height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
+  height: calc(var(--bottom-nav-h) + var(--safe-max));
+  padding-bottom: var(--safe-max);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   background: var(--surface);
   border-top: 1px solid var(--border);
+}
+/* Fondo por debajo del borde: si el navegador tarda en reubicar la barra, no se ve contenido debajo */
+.bottom-nav::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 120px;
+  background: inherit;
 }
 .bottom-link {
   display: flex;
