@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Bot, ChevronRight, LogIn, Package, Send, X } from 'lucide-react';
-import { DEMO_MODE } from '../lib/supabase';
+import { FunctionsHttpError } from '@supabase/supabase-js';
+import { DEMO_MODE, supabase } from '../lib/supabase';
 import { STATUS_LABELS } from '../data/mock';
 import { useCatalog } from '../state/Catalog';
 import { money, normalize } from '../lib/format';
@@ -10,32 +11,22 @@ import { useAuth } from '../auth/AuthProvider';
 import { Img, OpenStatus, VerifiedBadge } from './ui';
 import { useSite } from '../state/SiteContent';
 
-// Con sesión, cada mensaje se envía por POST al webhook de n8n y se muestra la respuesta que
-// devuelve ese mismo webhook. Las preguntas por pedidos se responden aquí con los pedidos propios.
-// Sin sesión queda la búsqueda local en el catálogo.
-const WEBHOOK_URL = import.meta.env.VITE_ASSISTANT_WEBHOOK_URL || 'https://adhereapp.app.n8n.cloud/webhook/choco-plaza-asistente';
+// Con sesión, cada mensaje va a la Edge Function `asistente`, que toma el usuario del token y llama a n8n
+// con su clave. La URL del webhook no está en el código de la app. Las preguntas por pedidos se responden
+// aquí con los pedidos propios. Sin sesión, solo el modo demo busca en el catálogo local.
 const TIMEOUT_MS = 60000;
 const FAIL = 'Chocó no pudo responder ahora. Intenta de nuevo en un momento.';
 
-/** POST al webhook: { message, user_id, conversation_id } → { reply, conversation_id, products, businesses }. */
-async function postToWebhook(body) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
-  try {
-    const res = await fetch(WEBHOOK_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-      signal: ctrl.signal,
-    });
-    if (!res.ok) return { error: FAIL };
-    const data = await res.json().catch(() => null);
-    return data && typeof data.reply === 'string' ? { data } : { error: FAIL };
-  } catch (e) {
-    return { error: e.name === 'AbortError' ? 'Chocó tardó demasiado en responder. Intenta de nuevo.' : FAIL };
-  } finally {
-    clearTimeout(timer);
+/** { message, conversation_id } → { reply, conversation_id, products, businesses }. */
+async function askAssistant(body) {
+  const { data, error } = await supabase.functions.invoke('asistente', { body, timeout: TIMEOUT_MS });
+  if (error) {
+    if (error.context?.name === 'AbortError') return { error: 'Chocó tardó demasiado en responder. Intenta de nuevo.' };
+    // La función explica el error en español: { error }
+    const detail = error instanceof FunctionsHttpError ? await error.context.json().catch(() => null) : null;
+    return { error: typeof detail?.error === 'string' ? detail.error : FAIL };
   }
+  return typeof data?.reply === 'string' ? { data } : { error: FAIL };
 }
 
 const SYNONYMS = {
@@ -169,7 +160,7 @@ export default function ChocoAssistant() {
   };
 
   const askAI = async (text) => {
-    const { data, error } = await postToWebhook({ message: text, user_id: profile.id, conversation_id: conversationRef.current });
+    const { data, error } = await askAssistant({ message: text, conversation_id: conversationRef.current });
     if (error) {
       setMessages((m) => [...m, { from: 'choco', text: error }]);
       setTyping(false);

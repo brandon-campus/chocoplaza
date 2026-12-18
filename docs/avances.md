@@ -165,6 +165,10 @@ Reporte del cliente (reunión del 4 dic): intentó recuperar su cuenta y termin�
 * Probado en Chrome con Supabase simulado. Falta probarlo con un correo real.
 * **Pendiente:** confirmar que haya un SMTP propio en Supabase → Authentication → SMTP. Sin él, Supabase solo envía a los miembros del equipo del proyecto y con un tope bajo por hora.
 
-## 15. Nombre con tilde: Chocó Plaza (18 dic 2026)
+## 15. Asistente Chocó por la Edge Function (18 dic 2026, sin desplegar)
+* El widget llama a la Edge Function `asistente` y ya no al webhook de n8n (reemplaza lo indicado en "Widget conectado", sección 11). El `user_id` sale del token de sesión. Se quitó `VITE_ASSISTANT_WEBHOOK_URL`.
+* **Orden obligatorio para publicarlo:** 1) cargar los secretos `N8N_WEBHOOK_URL`, `N8N_HEADER_NAME` y `N8N_HEADER_VALUE` (al 18 dic la función responde 503 porque falta al menos uno); 2) desplegar el frontend y probar con sesión; 3) recién ahí activar la autenticación por header en el webhook de n8n.
+
+## 16. Nombre con tilde: Chocó Plaza (18 dic 2026, sin desplegar)
 * El nombre correcto es **Chocó Plaza**. Se corrigió en el título, los metadatos, Open Graph, el manifiesto, los datos estructurados, la interfaz, la imagen para redes y la documentación. El asistente ahora se llama **Chocó**. El dominio, las rutas y los identificadores del código siguen sin tilde.
 * **Pendiente:** aplicar la migración `20261218120000_nombre_choco_con_tilde.sql` (mensajes de error de la base), volver a publicar la Edge Function `asistente`, revisar el nombre en el prompt de n8n y reemplazar el logo cuando lo mande el cliente.
