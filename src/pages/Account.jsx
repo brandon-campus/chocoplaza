@@ -56,15 +56,15 @@ export default function Account() {
           <p className="points-value tnum">{user.loaded ? user.points.toLocaleString('es-CO') : '—'}</p>
           <p className="t-body-sm muted">
             {user.points > 0
-              ? 'Sumas 1 punto por cada $1.000 que pagas en Choco Plaza. Canjéalos en tus próximas compras.'
-              : 'Aún no tienes puntos. Sumas 1 punto por cada $1.000 que pagas en Choco Plaza, cuando recibes tu pedido.'}
+              ? 'Sumas 1 punto por cada $1.000 que pagas en Chocó Plaza. Canjéalos en tus próximas compras.'
+              : 'Aún no tienes puntos. Sumas 1 punto por cada $1.000 que pagas en Chocó Plaza, cuando recibes tu pedido.'}
           </p>
         </section>
 
         <section className={`card pro-card ${pro ? 'is-pro' : ''}`}>
           <div className="points-head">
             <Crown size={20} />
-            <span className="t-label-lg">{pro ? 'Eres Choco Plaza PRO' : 'Choco Plaza PRO'}</span>
+            <span className="t-label-lg">{pro ? 'Eres Chocó Plaza PRO' : 'Chocó Plaza PRO'}</span>
           </div>
           <ul className="benefits t-body-sm">
             {PRO_BENEFITS.map((b) => (
@@ -153,7 +153,7 @@ export default function Account() {
       <div className="notice">
         <Store size={18} />
         <p className="t-body-sm">
-          ¿Quieres vender en Choco Plaza? Las cuentas de negocio son aparte: se crean con otro registro para que cada panel sea
+          ¿Quieres vender en Chocó Plaza? Las cuentas de negocio son aparte: se crean con otro registro para que cada panel sea
           simple.
         </p>
       </div>

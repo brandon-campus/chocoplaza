@@ -106,7 +106,7 @@ export function ProviderJobs() {
     <div className="page">
       <PageHeader
         title="Ofertas laborales"
-        subtitle="Tus vacantes las ven los usuarios PRO de Choco Plaza"
+        subtitle="Tus vacantes las ven los usuarios PRO de Chocó Plaza"
         back={false}
         action={
           !form && (

@@ -1,4 +1,4 @@
-// Tipos de la base de Choco Plaza, generados desde Supabase (esquema public) el 1 dic 2026.
+// Tipos de la base de Chocó Plaza, generados desde Supabase (esquema public) el 1 dic 2026.
 // No editar a mano: regenerar después de cada migración con
 //   npx supabase gen types typescript --project-id bvhenwmvqkfzlhhewnld --schema public > src/lib/database.types.ts
 // (o con la herramienta generate_typescript_types del conector de Supabase).

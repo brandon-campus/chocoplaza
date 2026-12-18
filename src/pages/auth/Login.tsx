@@ -7,7 +7,7 @@ import AuthShell from './AuthShell';
 import { useSeo } from '../../lib/seo';
 
 export default function Login() {
-  useSeo({ title: 'Ingresar', description: 'Ingresa a tu cuenta de Choco Plaza para pedir, chatear con los negocios y seguir tus pedidos.', noindex: true });
+  useSeo({ title: 'Ingresar', description: 'Ingresa a tu cuenta de Chocó Plaza para pedir, chatear con los negocios y seguir tus pedidos.', noindex: true });
   const { signIn, session, profile, loading } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();

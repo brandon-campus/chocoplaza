@@ -48,7 +48,7 @@ A continuación, se detalla el progreso realizado en la construcción del fronte
 * **Mobile-first:** barra superior y navegación inferior en celular; barra lateral de 280 px solo en escritorio.
 * **Recorrido completo con datos de ejemplo:** inicio, categoría, búsqueda, perfil del negocio, producto con opciones de precio cerrado, carrito (un pedido por negocio), checkout con métodos de pago colombianos, confirmación, mis pedidos con línea de tiempo y domiciliario, chat con negocios, ofertas de empleo (solo PRO), mi cuenta con puntos y PRO.
 * **Hotelería y servicios:** sin carrito; se solicita por chat.
-* **Asistente Choco:** panel accesible desde todas las pantallas, que busca en el catálogo de demostración y muestra tarjetas de negocios, productos y pedidos.
+* **Asistente Chocó:** panel accesible desde todas las pantallas, que busca en el catálogo de demostración y muestra tarjetas de negocios, productos y pedidos.
 * **Sistema de diseño:** tokens unificados en `src/styles/tokens.css`; DESIGN.md alineado con el documento maestro. El texto sobre el verde es teal oscuro para cumplir contraste AA.
 * **Pendiente:** comprimir las fotos locales (~1 MB cada una) y publicar el prototipo en una URL.
 
@@ -57,7 +57,7 @@ A continuación, se detalla el progreso realizado en la construcción del fronte
 * **Roles conectados en la demo:** un pedido hecho por el comprador le llega al negocio; el negocio lo acepta y lo marca listo; el domiciliario lo acepta, lo recoge y lo entrega; el comprador ve cada cambio en su línea de tiempo y el admin lo ve en la vista global.
 * **Negocio (`/proveedor`, celular y escritorio):** resumen con interruptor de abierto/cerrado, pedidos (aceptar, rechazar con reembolso, marcar listo, desglose de comisión), catálogo con editor de opciones y precios cerrados y límite por plan, mi negocio, historias con vistas, mensajes, ofertas laborales, pagos y liquidaciones, mi plan, configuración.
 * **Domiciliario (`/domiciliario`, solo celular):** disponible / no disponible, pedidos ofrecidos, aceptar o rechazar, entrega en dos pasos (recoger y entregar) con enlaces a Google Maps y llamada, historial y ganancias.
-* **Administrador (`/admin`, solo escritorio):** resumen con indicadores, gráfico de pedidos por día, alertas y uso del asistente Choco; verificación de negocios y domiciliarios; planes y suspensiones; pedidos globales con reasignación de domiciliario; liquidaciones por negocio y conciliación; promociones del día e historias destacadas u ocultas.
+* **Administrador (`/admin`, solo escritorio):** resumen con indicadores, gráfico de pedidos por día, alertas y uso del asistente Chocó; verificación de negocios y domiciliarios; planes y suspensiones; pedidos globales con reasignación de domiciliario; liquidaciones por negocio y conciliación; promociones del día e historias destacadas u ocultas.
 * **Valores de ejemplo a confirmar con el cliente:** comisión 10 %, domicilio $4.000, límites de 10 y 50 productos para los planes Básico y Medio, ciclo de liquidación semanal y pago al domiciliario.
 
 ## 7. Fase 3 del plan: fundaciones técnicas (11 nov 2026, en curso)
@@ -72,7 +72,7 @@ A continuación, se detalla el progreso realizado en la construcción del fronte
 * **Esquema y seguridad:** migración de funciones privadas e índices aplicada; quedan 2 avisos esperados (`order_courier`, intencional, y la protección de contraseñas filtradas, que se activa en el panel de Auth).
 * **Cuentas reales sin datos de ejemplo:** comprador (puntos, direcciones, PRO, pedidos y chat propios), negocio (perfil, portada, catálogo con fotos, historias y vacantes en Supabase, con primeros pasos) y domiciliario (nombre y disponibilidad en Supabase).
 * **Guard:** el modo demo solo aplica sin sesión; con sesión siempre se exigen rol y verificación.
-* **Catálogo del comprador desde Supabase** (`src/state/Catalog.jsx`): inicio, categorías, búsqueda, perfil del negocio, producto, carrito y asistente Choco leen los negocios verificados, productos e historias reales.
+* **Catálogo del comprador desde Supabase** (`src/state/Catalog.jsx`): inicio, categorías, búsqueda, perfil del negocio, producto, carrito y asistente Chocó leen los negocios verificados, productos e historias reales.
 * **Pendiente fase 4:** búsqueda de texto completo en la base (hoy se filtra en el navegador, suficiente para el piloto), galería de fotos del negocio y horarios estructurados para calcular "abierto ahora".
 
 ## 9. Modo real para pruebas (24 nov 2026)
@@ -93,15 +93,15 @@ A continuación, se detalla el progreso realizado en la construcción del fronte
 * **Base ordenada:** el historial de migraciones de Supabase quedó alineado con los 5 archivos de `supabase/migrations/`, así `supabase db push` ya no intenta reaplicarlos. Los tipos de la base se generaron en `src/lib/database.types.ts` y el cliente de Supabase los usa.
 * **Permisos probados:** 23 pruebas como visitante anónimo (no ve datos privados, no crea negocios, pedidos ni fotos) y 34 con las cuentas reales: comprador, dos negocios, dos domiciliarios y admin. Entre otras cosas, el comprador no puede darse PRO ni puntos, ni marcar pedidos o pagos; un negocio no se sube de plan, no ve pedidos de otro ni direcciones de clientes; un domiciliario no se verifica solo ni mueve pedidos ajenos. Todas pasaron. La prueba queda en `supabase/tests/permisos.sql` para repetirla.
 
-## 11. Asistente Choco en n8n, SEO y experiencia de uso (2 al 4 dic 2026)
+## 11. Asistente Chocó en n8n, SEO y experiencia de uso (2 al 4 dic 2026)
 * **Rol `n8n_asistente`** (migración `20261202120000_rol_n8n_asistente.sql`): n8n se conecta directo a Postgres con este usuario. Lee el catálogo público (categorías, negocios verificados, productos y variantes activos) y lee y crea conversaciones y mensajes del asistente. No edita ni borra, y no tiene acceso a pedidos, pagos, perfiles, direcciones, chat, carritos, usuarios ni funciones internas. Probado: 18 de 18 OK. La contraseña se puso aparte y no está en el repositorio.
 * **Categorías:** las 4 categorías, el flag `checkout` y la clave foránea `businesses.category → categories.slug` ya existían desde el esquema inicial. Se actualizaron las descripciones (migración `20261202130000_descripciones_categorias.sql`). Hotelería y servicios no usan carrito: el frontend muestra "Solicitar por chat" y la base rechaza pedidos de esas categorías en `place_orders`.
 * **Pendiente:** el flujo de n8n debe filtrar siempre por el `user_id` de quien escribe, porque el rol puede leer el historial del asistente de todos los usuarios.
 * **Widget conectado:** con sesión, cada mensaje se envía por POST directo al webhook de producción de n8n (`https://adhereapp.app.n8n.cloud/webhook/choco-plaza-asistente`, se puede cambiar con `VITE_ASSISTANT_WEBHOOK_URL`) con `message`, `user_id` y `conversation_id`, y se muestra la respuesta del mismo webhook. Queda publicada también la Edge Function `asistente` (`supabase/functions/asistente`) como alternativa más segura (toma el `user_id` del token y guarda la clave del webhook como secreto), sin usar por ahora. Las respuestas pintan tarjetas de los negocios y productos que devuelve la IA. Las preguntas por pedidos se siguen respondiendo en la app con los pedidos propios. Mensajes de hasta 500 caracteres; si n8n no responde en 60 segundos se muestra un aviso.
-* **Choco solo con sesión:** sin sesión, el asistente no deja escribir. Muestra un mensaje de Choco con "Ingresar" (vuelve a la misma página después) y "Crear cuenta gratis". La búsqueda local sin IA queda solo en modo demo.
+* **Chocó solo con sesión:** sin sesión, el asistente no deja escribir. Muestra un mensaje de Chocó con "Ingresar" (vuelve a la misma página después) y "Crear cuenta gratis". La búsqueda local sin IA queda solo en modo demo.
 * **Flujo de n8n ajustado y probado:** parámetros de Postgres como lista (las comas ya no rompen las consultas), `buscar_productos` devuelve el precio y la unidad de hotelería y servicios, modelo `gemini-2.5-flash` (`gemini-3-flash-preview` fallaba con dos herramientas a la vez) y respuestas en texto plano. Probado contra el webhook de producción: carne, arroz y cemento en un mensaje; abogado → Bufete Mosquera desde $80.000.
 * **Marca, íconos y SEO para el lanzamiento:**
-  * Ícono propio de Choco Plaza: una "C" verde con un punto ámbar sobre fondo verde oscuro. Reemplaza el favicon por defecto de Vite. `npm run iconos` (`scripts/generar-iconos.mjs`) genera el favicon (`.ico` y `.svg`), el ícono de iPhone, los íconos de la app instalable (incluido el maskable), el logo de la app (`logo-mark.svg`) y la imagen para redes (`og-image.png`, 1200 × 630).
+  * Ícono propio de Chocó Plaza: una "C" verde con un punto ámbar sobre fondo verde oscuro. Reemplaza el favicon por defecto de Vite. `npm run iconos` (`scripts/generar-iconos.mjs`) genera el favicon (`.ico` y `.svg`), el ícono de iPhone, los íconos de la app instalable (incluido el maskable), el logo de la app (`logo-mark.svg`) y la imagen para redes (`og-image.png`, 1200 × 630).
   * `index.html`: título, descripción, canonical, Open Graph y Twitter (vista previa al compartir por WhatsApp o Facebook), región Quibdó, y datos estructurados de la organización y del buscador del sitio.
   * Cada página pone su título y descripción (`src/lib/seo.js`). Negocio y producto agregan datos estructurados (`LocalBusiness`/`Hotel`/`Restaurant` y `Product` con precio en COP). Cuenta, carrito, pedidos, chat, empleos, ingresar y paneles quedan fuera de los buscadores (`noindex`).
   * `sitemap.xml` y `robots.txt` se generan en cada build (`prebuild` → `scripts/generar-sitemap.mjs`) con las categorías, los negocios verificados y sus productos activos.
@@ -109,7 +109,7 @@ A continuación, se detalla el progreso realizado en la construcción del fronte
 * **Interacción y movimiento** (`src/lib/interactions.js` y `src/styles/motion.css`, sin librerías):
   * Toque: los botones, tarjetas y chips se hunden y rebotan, con una onda desde el punto tocado. Vibración corta en Android en los botones principales.
   * Scroll: tarjetas y secciones aparecen en cascada al entrar en pantalla, la portada del inicio tiene parallax y la barra superior toma sombra al bajar.
-  * Entrada suave de cada pantalla, imágenes con fundido al cargar, carrito y contadores que saltan al cambiar, pastilla animada en la barra inferior, botón de Choco que late, asistente que sube con rebote, mensajes y avisos que entran con resorte.
+  * Entrada suave de cada pantalla, imágenes con fundido al cargar, carrito y contadores que saltan al cambiar, pastilla animada en la barra inferior, botón de Chocó que late, asistente que sube con rebote, mensajes y avisos que entran con resorte.
   * Todo se apaga si el teléfono tiene activado "reducir movimiento".
 * **Barra superior en celular:** el logo se montaba sobre "Quibdó". Por debajo de 600 px se oculta la ubicación, que ya aparece en la portada.
 * **Datos de prueba de Quibdó** (script `supabase/scripts/20261202_datos_prueba_quibdo.sql`): 8 negocios verificados en zonas de Quibdó con 17 productos, horarios y tiempos de entrega. LimaLimón, Labora y Envica se reconvirtieron en Moda Atrato, Carnes del Atrato y Tienda Doña Nelly, con sus dueños y los 2 pedidos de prueba. Los otros 5 no tienen dueño todavía. Ferretería El Progreso y Belleza Afro Quibdó quedan cerrados para probar el filtro.
@@ -124,7 +124,7 @@ A continuación, se detalla el progreso realizado en la construcción del fronte
 ## 12. Admin: control de todos los actores y estadísticas (4 dic 2026)
 Pedido del cliente: ver los paneles de negocios y domiciliarios "como usuario", tener más control sobre cada actor y seguir los movimientos económicos y los despachos.
 * **Estadísticas** (`/admin/estadisticas`): período de hoy, 7, 30 o 90 días, o fechas a elección (hasta un año).
-  * Dinero: ventas, comisión de Choco Plaza, envíos de los domiciliarios, ticket promedio, cancelados, liquidaciones por pagar y pagadas. Gráfico por día de ventas, pedidos o comisión.
+  * Dinero: ventas, comisión de Chocó Plaza, envíos de los domiciliarios, ticket promedio, cancelados, liquidaciones por pagar y pagadas. Gráfico por día de ventas, pedidos o comisión.
   * Despachos: pedidos en curso, listos sin domiciliario, pedidos por estado y tiempo promedio de cada tramo (el negocio acepta, preparación, buscar domiciliario, recoger, llevar al cliente).
   * Rankings: negocios que más venden, domiciliarios con más entregas, ventas por categoría y zonas con más pedidos (zona del negocio, porque la dirección del pedido no guarda barrio).
   * **Exportar a Excel**: descarga en CSV los pedidos del período, hasta 10.000.
@@ -143,7 +143,7 @@ Pedido del cliente: que el admin sienta que controla la plataforma. Hasta ahora 
 * **Apariencia y contenido** (`/admin/apariencia`, nuevo en el menú). Lo que se guarda llega en vivo a quien tenga la app abierta, sin publicar una versión nueva. Al lado hay una vista previa en celular que muestra los cambios antes de guardar. Si se intenta salir con cambios sin guardar, el navegador avisa.
   * Marca: logo (PNG, JPG o WebP; mejor un PNG cuadrado y transparente), nombre de la app y eslogan. Se ve en la barra superior, al ingresar y registrarse, en los paneles y en la pestaña del navegador. El ícono de la app instalada en el celular se cambia con una versión nueva (`scripts/generar-iconos.mjs`). No se aceptan SVG: el bucket no los permite, y un SVG público puede llevar código.
   * Fotos de portada: subir varias a la vez, con texto y crédito del fotógrafo. Se ordenan arrastrando o con flechas, se encienden y apagan, y se borran (también el archivo). Las fotos grandes se achican en el navegador a 1920 px en WebP antes de subir. Sin fotos cargadas, la portada muestra 5 fotos de la región que vienen con la app.
-  * Textos: línea de arriba de la portada, subtítulo de bienvenida, ejemplo del buscador, saludo de Choco e invitación a crear cuenta, y títulos y textos de los dos banners del inicio. Cada uno tiene contador de caracteres y "Restaurar". Se guarda solo lo que difiere del texto por defecto.
+  * Textos: línea de arriba de la portada, subtítulo de bienvenida, ejemplo del buscador, saludo de Chocó e invitación a crear cuenta, y títulos y textos de los dos banners del inicio. Cada uno tiene contador de caracteres y "Restaurar". Se guarda solo lo que difiere del texto por defecto.
   * Anuncio general: barra arriba de toda la app con texto, enlace (pantalla de la app o https) y fechas opcionales de inicio y fin. Quien la cierra no la vuelve a ver en esa visita.
 * **Portada del inicio:** carrusel con fundido cada 6 segundos y zoom lento. Tiene puntos para elegir foto y se puede deslizar con el dedo. Se pausa con el cursor encima o con la pestaña oculta, y queda quieto si el teléfono tiene "reducir movimiento".
 * **Resumen del admin:**
@@ -164,3 +164,7 @@ Reporte del cliente (reunión del 4 dic): intentó recuperar su cuenta y termin�
 * **URL de Supabase Auth**, comprobadas desde afuera el 18 dic: el Site URL es `https://choco-plaza.vercel.app` (reemplaza lo pendiente en las secciones 9 a 11). Ese dominio acepta cualquier ruta, incluida `/nueva-clave`. `localhost:5173` no está permitido: en desarrollo el enlace lleva a producción.
 * Probado en Chrome con Supabase simulado. Falta probarlo con un correo real.
 * **Pendiente:** confirmar que haya un SMTP propio en Supabase → Authentication → SMTP. Sin él, Supabase solo envía a los miembros del equipo del proyecto y con un tope bajo por hora.
+
+## 15. Nombre con tilde: Chocó Plaza (18 dic 2026)
+* El nombre correcto es **Chocó Plaza**. Se corrigió en el título, los metadatos, Open Graph, el manifiesto, los datos estructurados, la interfaz, la imagen para redes y la documentación. El asistente ahora se llama **Chocó**. El dominio, las rutas y los identificadores del código siguen sin tilde.
+* **Pendiente:** aplicar la migración `20261218120000_nombre_choco_con_tilde.sql` (mensajes de error de la base), volver a publicar la Edge Function `asistente`, revisar el nombre en el prompt de n8n y reemplazar el logo cuando lo mande el cliente.

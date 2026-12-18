@@ -168,7 +168,7 @@ img.img-ready { opacity: 1; transition: opacity 0.45s var(--ease-out); }
   60% { transform: scale(0.95) rotate(6deg); }
 }
 
-/* ---------- Botón flotante de Choco: respira para invitar ---------- */
+/* ---------- Botón flotante de Chocó: respira para invitar ---------- */
 .choco-fab { animation: fab-in 0.6s var(--ease-spring) 0.4s both; }
 .choco-fab::after {
   content: '';

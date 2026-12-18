@@ -199,7 +199,7 @@ export function RealAdminHome() {
     { to: '/admin/negocios', icon: ShieldCheck, title: 'Verificar negocios', text: 'Revisa y aprueba a los que esperan', count: pendingBiz.length },
     { to: '/admin/usuarios', icon: Bike, title: 'Domiciliarios', text: 'Verifica, suspende o mira su panel', count: pendingCouriers.length },
     { to: '/admin/apariencia#portada', icon: Images, title: 'Fotos de portada', text: 'Sube imágenes de la región' },
-    { to: '/admin/apariencia#textos', icon: Type, title: 'Textos de la app', text: 'Bienvenida, Choco y banners' },
+    { to: '/admin/apariencia#textos', icon: Type, title: 'Textos de la app', text: 'Bienvenida, Chocó y banners' },
     { to: '/admin/apariencia#anuncio', icon: Megaphone, title: 'Publicar un anuncio', text: 'Una barra para toda la app' },
     { to: '/admin/estadisticas', icon: BarChart3, title: 'Estadísticas', text: 'Ventas, despachos y exportar' },
   ];
@@ -323,13 +323,13 @@ export function RealAdminHome() {
           </section>
           <section className="card">
             <h2 className="t-headline-sm card-title">
-              <Bot size={18} /> Asistente Choco
+              <Bot size={18} /> Asistente Chocó
             </h2>
             <p className="t-body-md">
               <strong className="tnum">{assistantMessages}</strong> mensajes en los últimos 7 días
             </p>
             <Link to="/admin/apariencia#textos" className="t-body-sm link-plain">
-              Cambiar el saludo de Choco
+              Cambiar el saludo de Chocó
             </Link>
           </section>
         </div>

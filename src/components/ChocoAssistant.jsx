@@ -15,7 +15,7 @@ import { useSite } from '../state/SiteContent';
 // Sin sesión queda la búsqueda local en el catálogo.
 const WEBHOOK_URL = import.meta.env.VITE_ASSISTANT_WEBHOOK_URL || 'https://adhereapp.app.n8n.cloud/webhook/choco-plaza-asistente';
 const TIMEOUT_MS = 60000;
-const FAIL = 'Choco no pudo responder ahora. Intenta de nuevo en un momento.';
+const FAIL = 'Chocó no pudo responder ahora. Intenta de nuevo en un momento.';
 
 /** POST al webhook: { message, user_id, conversation_id } → { reply, conversation_id, products, businesses }. */
 async function postToWebhook(body) {
@@ -32,7 +32,7 @@ async function postToWebhook(body) {
     const data = await res.json().catch(() => null);
     return data && typeof data.reply === 'string' ? { data } : { error: FAIL };
   } catch (e) {
-    return { error: e.name === 'AbortError' ? 'Choco tardó demasiado en responder. Intenta de nuevo.' : FAIL };
+    return { error: e.name === 'AbortError' ? 'Chocó tardó demasiado en responder. Intenta de nuevo.' : FAIL };
   } finally {
     clearTimeout(timer);
   }
@@ -104,7 +104,7 @@ function respond(text, orders, catalog) {
   const result = search(text, catalog);
   if (!result.businesses.length && !result.products.length) {
     return {
-      text: 'No encontré nada parecido en los negocios de Choco Plaza. Prueba con otras palabras o explora las categorías del inicio.',
+      text: 'No encontré nada parecido en los negocios de Chocó Plaza. Prueba con otras palabras o explora las categorías del inicio.',
     };
   }
   const open = result.businesses.filter((b) => b.open).length;
@@ -192,14 +192,14 @@ export default function ChocoAssistant() {
 
   return (
     <div className="assistant-backdrop" onClick={() => setAssistantOpen(false)}>
-      <section className="assistant" role="dialog" aria-modal="true" aria-label="Asistente Choco" onClick={(e) => e.stopPropagation()}>
+      <section className="assistant" role="dialog" aria-modal="true" aria-label="Asistente Chocó" onClick={(e) => e.stopPropagation()}>
         <header className="assistant-header">
           <div className="assistant-avatar">
             <Bot size={22} />
           </div>
           <div className="assistant-title">
-            <h2 className="t-label-lg">Choco</h2>
-            <p className="t-body-sm">Tu asistente en Choco Plaza</p>
+            <h2 className="t-label-lg">Chocó</h2>
+            <p className="t-body-sm">Tu asistente en Chocó Plaza</p>
           </div>
           <button className="icon-btn on-dark" onClick={() => setAssistantOpen(false)} aria-label="Cerrar asistente">
             <X size={22} />
@@ -280,7 +280,7 @@ export default function ChocoAssistant() {
               ))}
               {typing && (
                 <div className="bubble-row">
-                  <div className="bubble bubble-them typing" aria-label="Choco está escribiendo">
+                  <div className="bubble bubble-them typing" aria-label="Chocó está escribiendo">
                     <span />
                     <span />
                     <span />
@@ -311,8 +311,8 @@ export default function ChocoAssistant() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 maxLength={500}
-                placeholder="Pregúntale a Choco…"
-                aria-label="Mensaje para Choco"
+                placeholder="Pregúntale a Chocó…"
+                aria-label="Mensaje para Chocó"
               />
               <button type="submit" className="send-btn" disabled={!input.trim() || typing} aria-label="Enviar">
                 <Send size={18} />
@@ -320,8 +320,8 @@ export default function ChocoAssistant() {
             </form>
             <p className="assistant-note t-body-sm">
               {withAI
-                ? 'Choco usa IA y solo responde con lo que hay en Choco Plaza. Revisa precios y horarios en el negocio.'
-                : 'Modo demo: Choco busca en el catálogo sin IA.'}
+                ? 'Chocó usa IA y solo responde con lo que hay en Chocó Plaza. Revisa precios y horarios en el negocio.'
+                : 'Modo demo: Chocó busca en el catálogo sin IA.'}
             </p>
           </>
         )}

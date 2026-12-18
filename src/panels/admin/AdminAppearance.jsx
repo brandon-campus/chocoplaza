@@ -40,10 +40,10 @@ const TEXT_GROUPS = [
     ],
   },
   {
-    title: 'Asistente Choco',
+    title: 'Asistente Chocó',
     items: [
       { key: 'chocoGreeting', label: 'Saludo', max: 220, long: true, hint: 'La app antepone "Hola, nombre." automáticamente.' },
-      { key: 'chocoInvite', label: 'Invitación a ingresar o crear cuenta', max: 260, long: true, hint: 'Lo ve quien abre a Choco sin haber ingresado.' },
+      { key: 'chocoInvite', label: 'Invitación a ingresar o crear cuenta', max: 260, long: true, hint: 'Lo ve quien abre a Chocó sin haber ingresado.' },
     ],
   },
   {

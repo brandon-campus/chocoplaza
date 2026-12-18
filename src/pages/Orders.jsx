@@ -136,7 +136,7 @@ export function OrderDetail() {
                 <strong className="t-label-lg">{courier.name}</strong>
                 <span className="t-body-sm muted">{courier.vehicle}</span>
                 <span className="verified-courier t-body-sm">
-                  <ShieldCheck size={14} /> Domiciliario identificado de Choco Plaza
+                  <ShieldCheck size={14} /> Domiciliario identificado de Chocó Plaza
                 </span>
               </div>
             </section>

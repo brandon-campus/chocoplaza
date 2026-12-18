@@ -1,4 +1,4 @@
-# Choco Plaza — Documento Maestro del Proyecto
+# Chocó Plaza — Documento Maestro del Proyecto
 
 > Versión: 3.0
 > Fecha: Noviembre 2026
@@ -17,7 +17,7 @@ Esto deja a los comercios locales fuera del comercio digital y a los usuarios si
 
 ## 2. La Solución
 
-Choco Plaza es una **web application tipo marketplace**, diseñada mobile-first, que centraliza la oferta de negocios locales de Quibdó en un mismo ecosistema digital.
+Chocó Plaza es una **web application tipo marketplace**, diseñada mobile-first, que centraliza la oferta de negocios locales de Quibdó en un mismo ecosistema digital.
 
 - Catálogo de negocios navegable por categoría
 - Carrito, checkout y pago en línea para productos
@@ -63,7 +63,7 @@ Marco de trabajo para todo el desarrollo. Cuando el prototipo visual y este docu
 
 ### 5.1 El panel del proveedor es un canal de venta, no un software de gestión
 
-El negocio entra a Choco Plaza para **vender más**, no para administrar su operación interna.
+El negocio entra a Chocó Plaza para **vender más**, no para administrar su operación interna.
 
 Queda fuera: facturación electrónica DIAN, integración con básculas u otro hardware, monitoreo de cadena de frío, trazabilidad de lotes y vencimientos, control de mermas, checklists de higiene, gestión de proveedores y reportes operativos.
 
@@ -104,7 +104,7 @@ Alimentación, Comercio general, Hotelería y Servicios profesionales. Todo rubr
 
 ### 6.1 Usuarios compradores
 
-| | Gratuito | Choco Plaza PRO |
+| | Gratuito | Chocó Plaza PRO |
 |---|---|---|
 | Acceso | Registro obligatorio, por control de seguridad | Suscripción mensual |
 | Compra | Sí | Sí |
@@ -123,7 +123,7 @@ Tres planes de suscripción, más comisión por transacción en todos ellos.
 |---|---|---|
 | **Básico** | Emprendedores que arrancan: manicuristas, peluqueros, oficios | Perfil del negocio (nombre, foto del local, dirección, teléfono) y listado de productos o servicios |
 | **Medio** | Negocios establecidos | Mayor cantidad de productos publicables y rotación de catálogo |
-| **Premium** | Negocios estructurados, tipo carnicería o restaurante | Todo lo anterior, más posición destacada en el catálogo y la gestión publicitaria a cargo del equipo de marketing de Choco Plaza |
+| **Premium** | Negocios estructurados, tipo carnicería o restaurante | Todo lo anterior, más posición destacada en el catálogo y la gestión publicitaria a cargo del equipo de marketing de Chocó Plaza |
 
 Lo que el plan cambia **dentro del producto**: cantidad de productos publicables, posición en los listados de categoría y acceso a las métricas del propio negocio. La gestión de marketing del plan Premium es un servicio humano que presta el cliente, no una funcionalidad del software.
 
@@ -159,7 +159,7 @@ Lo que el plan cambia **dentro del producto**: cantidad de productos publicables
 | Servicios profesionales | Solicitud y coordinación por chat, sin pago en línea |
 
 **⭐ Recaudo centralizado y liquidación**
-- Choco Plaza cobra la totalidad de la venta
+- Chocó Plaza cobra la totalidad de la venta
 - Retiene su comisión por transacción
 - Liquida el saldo al negocio según el ciclo definido
 - El proveedor ve sus ventas cobradas, la comisión aplicada y las liquidaciones recibidas
@@ -177,9 +177,9 @@ Lo que el plan cambia **dentro del producto**: cantidad de productos publicables
 - Para productos: consultas antes de comprar y soporte después del pedido
 - Para hotelería y servicios profesionales: es el canal donde se acuerda la reserva o el trabajo
 - Notificación al proveedor cuando entra un mensaje
-- **Sin respuestas automatizadas ni bot en el chat con el negocio.** Confirmado fuera de alcance con el cliente el 8 de octubre: es un proyecto aparte. El asistente Choco (abajo) es una función distinta y no responde en nombre de los negocios
+- **Sin respuestas automatizadas ni bot en el chat con el negocio.** Confirmado fuera de alcance con el cliente el 8 de octubre: es un proyecto aparte. El asistente Chocó (abajo) es una función distinta y no responde en nombre de los negocios
 
-**⭐ Asistente Choco**
+**⭐ Asistente Chocó**
 - Asistente conversacional para el comprador, disponible en toda la app
 - Ayuda a encontrar negocios, productos y servicios del catálogo real y a consultar el estado de los pedidos propios
 - Responde con tarjetas de negocios y productos que se pueden abrir, no solo con texto
@@ -189,7 +189,7 @@ Lo que el plan cambia **dentro del producto**: cantidad de productos publicables
 - Confirmado dentro de la versión 1 con el cliente en noviembre de 2026
 
 **⭐ Domiciliarios propios**
-- Suscriptos exclusivamente a Choco Plaza e identificados
+- Suscriptos exclusivamente a Chocó Plaza e identificados
 - Estado disponible / no disponible
 - Reciben pedidos, aceptan o rechazan
 - Ven punto de retiro y punto de entrega
@@ -218,7 +218,7 @@ Lo que el plan cambia **dentro del producto**: cantidad de productos publicables
 - Cambios y devoluciones con flujo propio
 - Campañas y cupones de promoción
 - Pago en línea para hotelería y servicios profesionales
-- Recomendaciones del asistente Choco basadas en el histórico de compras y ventas
+- Recomendaciones del asistente Chocó basadas en el histórico de compras y ventas
 - Seguimiento del domiciliario en mapa, en tiempo real
 - Replicación del modelo a otros municipios del Chocó
 
@@ -244,7 +244,7 @@ Vuelos, itinerarios de aeropuerto y estado de vuelos. Rutas y alertas fluviales.
 7. Confirmación del pedido
 8. Mis pedidos — con la línea de tiempo de estados
 9. Chat
-10. Asistente Choco — accesible desde cualquier pantalla
+10. Asistente Chocó — accesible desde cualquier pantalla
 11. Ofertas laborales
 12. Mi cuenta — datos, direcciones, puntos acumulados, estado de suscripción PRO
 
@@ -303,7 +303,7 @@ Definido y aplicado en el prototipo visual. Se conserva para el desarrollo.
 - Planes de suscripción de negocios y suscripción PRO de usuarios
 - Sistema de puntos de fidelización
 - Chat interno
-- Asistente Choco para compradores
+- Asistente Chocó para compradores
 - Gestión de domiciliarios y flujo de entrega
 - Historias de 24 horas
 - Bolsa de ofertas laborales
@@ -314,7 +314,7 @@ Definido y aplicado en el prototipo visual. Se conserva para el desarrollo.
 Lo detallado en la sección 7, más: app móvil nativa y paneles diferenciados por rubro.
 
 ### Requisitos a cargo del cliente
-- **Situación fiscal y societaria habilitada para operar como recaudador.** El recaudo centralizado implica que Choco Plaza cobra y administra dinero de terceros. Es condición previa para activar el módulo de pagos en producción, y sigue sin resolverse desde que se planteó.
+- **Situación fiscal y societaria habilitada para operar como recaudador.** El recaudo centralizado implica que Chocó Plaza cobra y administra dinero de terceros. Es condición previa para activar el módulo de pagos en producción, y sigue sin resolverse desde que se planteó.
 - Cuenta comercial habilitada con la pasarela de pago seleccionada
 - Precio de cada plan, límites por plan y porcentaje de comisión
 - Contenido de los negocios del piloto: fotos, descripciones y listas de precios
@@ -329,7 +329,7 @@ Lo detallado en la sección 7, más: app móvil nativa y paneles diferenciados p
 - Saldo (50%): 425 USD, contra entrega
 - Mantenimiento posterior: 10 USD/mes
 
-> **Nota de alcance:** el módulo de carrito, checkout, pasarela y liquidación, los planes de suscripción, la fidelización por puntos, la bolsa de empleo y el asistente Choco se incorporaron después de cerrada la cotización original. Corresponde revisar su impacto en el presupuesto.
+> **Nota de alcance:** el módulo de carrito, checkout, pasarela y liquidación, los planes de suscripción, la fidelización por puntos, la bolsa de empleo y el asistente Chocó se incorporaron después de cerrada la cotización original. Corresponde revisar su impacto en el presupuesto.
 
 > **Nota de plazo:** el plazo original era de 30 días desde el adelanto. El 8 de octubre el cliente lo liberó de forma explícita: *"no hay afán, trabajemos tranquilo, prefiero que cueste y se haga bien"*. Conviene fijar una nueva fecha por escrito.
 
@@ -383,7 +383,7 @@ Cada negocio necesita fotos y catálogo cargados antes de salir a producción. E
 | Rappi | Centrado en delivery de comida; sin presencia relevante en mercados pequeños como Quibdó |
 | WhatsApp y redes sociales (uso actual) | Canal informal, sin catálogo estructurado, sin cobro integrado ni trazabilidad del pedido |
 
-Choco Plaza compite por ser la primera plataforma pensada específicamente para Quibdó, con identidad propia, cobro integrado y foco exclusivo en el comercio local.
+Chocó Plaza compite por ser la primera plataforma pensada específicamente para Quibdó, con identidad propia, cobro integrado y foco exclusivo en el comercio local.
 
 ---
 

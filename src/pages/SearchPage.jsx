@@ -72,10 +72,10 @@ export default function SearchPage() {
         <EmptyState
           icon={Search}
           title="No encontramos resultados"
-          text="Prueba con otra palabra, o pregúntale a Choco con tus propias palabras."
+          text="Prueba con otra palabra, o pregúntale a Chocó con tus propias palabras."
           action={
             <button className="btn btn-primary" onClick={() => setAssistantOpen(true)}>
-              <Bot size={18} /> Preguntarle a Choco
+              <Bot size={18} /> Preguntarle a Chocó
             </button>
           }
         />

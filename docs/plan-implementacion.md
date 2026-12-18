@@ -1,4 +1,4 @@
-# Choco Plaza — Plan de Implementación
+# Chocó Plaza — Plan de Implementación
 
 > Versión: 1.0
 > Fecha: 11 de noviembre de 2026
@@ -18,7 +18,7 @@
 | 5 | Carrito, checkout y pasarela de pago | 2,5 semanas |
 | 6 | Flujo del pedido y domiciliarios | 2 semanas |
 | 7 | Chat interno | 1 semana |
-| 8 | Asistente Choco | 1,5 semanas |
+| 8 | Asistente Chocó | 1,5 semanas |
 | 9 | Planes, PRO, puntos y ofertas laborales | 1,5 semanas |
 | 10 | Historias de 24 horas | 1 semana |
 | 11 | Panel de administración, recaudo y liquidación | 2 semanas |
@@ -88,7 +88,7 @@ Cada área tiene su propio layout y un guard que verifica el rol de la cuenta (r
 | `plans` | Configuración de planes: límite de productos, prioridad en listados, métricas, precio |
 | `subscriptions` | Suscripción vigente de negocios y de usuarios PRO |
 | `payouts`, `payout_items` | Liquidaciones al negocio y qué pedidos incluye cada una |
-| `assistant_conversations`, `assistant_messages` | Historial del asistente Choco |
+| `assistant_conversations`, `assistant_messages` | Historial del asistente Chocó |
 
 ### Estados del pedido
 
@@ -112,7 +112,7 @@ Corregir el home actual para que respete el documento maestro antes de que el cl
 - [ ] Cambiar las historias de temas culturales o turísticos por **historias de negocios** (carnicería, restaurante, ferretería, salón de belleza…)
 - [ ] Quitar "El Pulso del Territorio", el widget "Resumen del día" y todo indicador de la plataforma (regla 5.6). La credibilidad se construye mostrando negocios reales
 - [ ] Quitar todo lo que esté fuera de alcance: vuelos, movilidad, instituciones, rutas fluviales
-- [ ] Mantener el **asistente Choco**, con el nombre y el comportamiento definidos en §8
+- [ ] Mantener el **asistente Chocó**, con el nombre y el comportamiento definidos en §8
 - [ ] Rediseñar en mobile-first: navegación inferior en celular, barra lateral solo en escritorio
 - [ ] Agregar las pantallas que faltan del recorrido del comprador, con datos de ejemplo: categoría, perfil del negocio, producto, carrito, checkout, confirmación, mis pedidos, chat, ofertas laborales, mi cuenta
 - [ ] Unificar los colores de [DESIGN.md](DESIGN.md) con los del documento maestro (§9) en un solo archivo de tokens
@@ -177,7 +177,7 @@ Mismo enfoque: pantallas navegables con datos de ejemplo, sin backend.
 
 **Criterios para elegir la pasarela:** PSE, tarjetas, Nequi, Daviplata y Bancolombia; buenas tarifas por transacción; webhooks confiables; API de reembolsos; facilidad de alta para el cliente. Candidatas a comparar: Wompi, ePayco y Mercado Pago.
 
-> Como el modelo es de **recaudo centralizado** (todo el dinero entra a la cuenta de Choco Plaza), no hace falta que la pasarela haga split automático. En V1 la liquidación se calcula en el sistema y la transferencia al negocio la hace el administrador (fase 11). Esto amplía las opciones de pasarela y simplifica la integración.
+> Como el modelo es de **recaudo centralizado** (todo el dinero entra a la cuenta de Chocó Plaza), no hace falta que la pasarela haga split automático. En V1 la liquidación se calcula en el sistema y la transferencia al negocio la hace el administrador (fase 11). Esto amplía las opciones de pasarela y simplifica la integración.
 
 **Listo cuando:** un comprador paga en sandbox con PSE y Nequi, el pedido queda pagado y un reembolso vuelve a reflejarse correctamente.
 
@@ -200,11 +200,11 @@ Mismo enfoque: pantallas navegables con datos de ejemplo, sin backend.
 - [ ] Notificación al negocio cuando entra un mensaje
 - [ ] Indicador de no leídos
 - [ ] Para Hotelería y Servicios, el chat es el canal de reserva y acuerdo
-- [ ] Sin respuestas automáticas: el chat con el negocio lo responde siempre una persona (el asistente Choco es otra cosa, ver §8)
+- [ ] Sin respuestas automáticas: el chat con el negocio lo responde siempre una persona (el asistente Chocó es otra cosa, ver §8)
 
 **Listo cuando:** un comprador consulta, el negocio recibe la notificación y responde, y la conversación queda ligada al pedido.
 
-### Fase 8 — Asistente Choco (1,5 semanas)
+### Fase 8 — Asistente Chocó (1,5 semanas)
 
 Ver la definición completa en §8.
 
@@ -252,7 +252,7 @@ Ver la definición completa en §8.
 - [ ] Conciliación: lo cobrado por la pasarela contra lo liquidado a negocios
 - [ ] Proveedor: pantalla "Pagos" con ventas cobradas, comisión y liquidaciones recibidas
 - [ ] Contenido: promociones del día e historias destacadas
-- [ ] Uso y costo del asistente Choco
+- [ ] Uso y costo del asistente Chocó
 
 **Listo cuando:** al cerrar un ciclo, el admin ve cuánto debe a cada negocio, lo marca pagado, y el negocio ve la misma cifra en su panel.
 
@@ -310,7 +310,7 @@ El mantenimiento acordado (10 USD/mes) cubre el trabajo, no la infraestructura. 
 | Supabase | Base de datos, fotos, tiempo real. El plan gratuito sirve para desarrollo; producción requiere plan pago |
 | Vercel / Netlify | Hosting del frontend (el plan gratuito puede alcanzar al inicio) |
 | Pasarela de pago | Comisión por transacción |
-| API de Claude | Costo por uso del asistente Choco, según cantidad de mensajes |
+| API de Claude | Costo por uso del asistente Chocó, según cantidad de mensajes |
 | Dominio | choco-plaza o similar |
 
 ---
@@ -329,11 +329,11 @@ El mantenimiento acordado (10 USD/mes) cubre el trabajo, no la infraestructura. 
 
 ---
 
-## 8. Asistente Choco
+## 8. Asistente Chocó
 
 ### Qué es
 
-Un asistente conversacional para el **comprador**, disponible en toda la app, que ayuda a encontrar negocios, productos y servicios del catálogo de Choco Plaza y a consultar el estado de sus pedidos. Habla con el tono de la marca y saluda por el nombre.
+Un asistente conversacional para el **comprador**, disponible en toda la app, que ayuda a encontrar negocios, productos y servicios del catálogo de Chocó Plaza y a consultar el estado de sus pedidos. Habla con el tono de la marca y saluda por el nombre.
 
 ### Qué no es
 

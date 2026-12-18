@@ -6,9 +6,9 @@ import { useLocation } from 'react-router-dom';
  * que no ejecutan JavaScript); este hook las actualiza al navegar para Google, que sí lo ejecuta.
  */
 export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://choco-plaza.vercel.app').replace(/\/$/, '');
-export const SITE_NAME = 'Choco Plaza';
+export const SITE_NAME = 'Chocó Plaza';
 const DEFAULT_DESCRIPTION =
-  'Choco Plaza es el marketplace de Quibdó: pide a domicilio en carnicerías, restaurantes y tiendas, reserva hotel y contacta profesionales del Chocó, todo en una sola app.';
+  'Chocó Plaza es el marketplace de Quibdó: pide a domicilio en carnicerías, restaurantes y tiendas, reserva hotel y contacta profesionales del Chocó, todo en una sola app.';
 const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`;
 
 function setMeta(attr, key, content) {

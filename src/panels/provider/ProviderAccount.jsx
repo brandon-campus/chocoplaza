@@ -96,7 +96,7 @@ export function ProviderBusiness() {
                 <dd>{business.saleUnit ?? 'Presentación'}</dd>
               </div>
             </dl>
-            <p className="t-body-sm muted">Para cambiarlos, escribe al equipo de Choco Plaza.</p>
+            <p className="t-body-sm muted">Para cambiarlos, escribe al equipo de Chocó Plaza.</p>
           </section>
           <button type="submit" className="btn btn-primary btn-block" disabled={saving}>
             {saving ? <Loader2 size={18} className="spin" /> : 'Guardar cambios'}
@@ -127,11 +127,11 @@ export function ProviderPayments() {
   if (providerPayouts.length === 0) {
     return (
       <div className="page">
-        <PageHeader title="Pagos" subtitle="Choco Plaza cobra tus ventas y te liquida cada semana" back={false} />
+        <PageHeader title="Pagos" subtitle="Chocó Plaza cobra tus ventas y te liquida cada semana" back={false} />
         <EmptyState
           icon={Wallet}
           title="Aún no tienes liquidaciones"
-          text="Cuando vendas en Choco Plaza, aquí verás lo cobrado, la comisión y lo que te transferimos cada semana."
+          text="Cuando vendas en Chocó Plaza, aquí verás lo cobrado, la comisión y lo que te transferimos cada semana."
         />
       </div>
     );
@@ -141,7 +141,7 @@ export function ProviderPayments() {
 
   return (
     <div className="page">
-      <PageHeader title="Pagos" subtitle="Choco Plaza cobra tus ventas y te liquida cada semana" back={false} />
+      <PageHeader title="Pagos" subtitle="Chocó Plaza cobra tus ventas y te liquida cada semana" back={false} />
       <div className="stat-grid">
         <StatTile label="Próxima liquidación" value={money(net(pending.gross))} hint={pending.date} />
         <StatTile label="Ventas cobradas esta semana" value={money(pending.gross)} hint={`${pending.orders} pedidos`} />
@@ -287,7 +287,7 @@ export function ProviderSettings() {
         <Field label="Correo de acceso">
           <input className="input" value={accountEmail} readOnly />
         </Field>
-        <Field label="Cuenta bancaria para liquidaciones" hint="Donde Choco Plaza te transfiere tus ventas. Se guarda con el módulo de pagos (fase 11).">
+        <Field label="Cuenta bancaria para liquidaciones" hint="Donde Chocó Plaza te transfiere tus ventas. Se guarda con el módulo de pagos (fase 11).">
           <input
             className="input"
             placeholder="Banco · tipo de cuenta · número"

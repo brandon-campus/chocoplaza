@@ -17,7 +17,7 @@ export default function Category() {
           title: `${category.name} en Quibdó`,
           description: `${category.description}. Encuentra ${category.name.toLowerCase()} en Quibdó, ${
             category.checkout ? 'pide a domicilio y paga en línea' : 'consulta precios y coordina por chat'
-          } en Choco Plaza.`,
+          } en Chocó Plaza.`,
         }
       : { noindex: true },
   );

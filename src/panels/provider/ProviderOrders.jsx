@@ -113,7 +113,7 @@ export function ProviderOrderDetail() {
                 <dd className="tnum">{money(subtotal)}</dd>
               </div>
               <div>
-                <dt>Comisión Choco Plaza ({Math.round(COMMISSION_RATE * 100)} %)</dt>
+                <dt>Comisión Chocó Plaza ({Math.round(COMMISSION_RATE * 100)} %)</dt>
                 <dd className="tnum">−{money(commission)}</dd>
               </div>
               <div className="grand">
@@ -121,7 +121,7 @@ export function ProviderOrderDetail() {
                 <dd className="tnum">{money(subtotal - commission)}</dd>
               </div>
             </dl>
-            <p className="t-body-sm muted">El domicilio lo cobra Choco Plaza y lo paga al domiciliario. El porcentaje de comisión es de ejemplo.</p>
+            <p className="t-body-sm muted">El domicilio lo cobra Chocó Plaza y lo paga al domiciliario. El porcentaje de comisión es de ejemplo.</p>
           </section>
         </div>
 

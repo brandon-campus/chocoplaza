@@ -75,7 +75,7 @@ export function MoneyTiles({ data, courier = false }) {
   return (
     <div className="stat-grid four">
       <StatTile icon={TrendingUp} label="Ventas" value={money(t.volumen)} hint={`${t.pedidos} pedidos · ${t.compradores} compradores`} />
-      <StatTile icon={Wallet} label="Comisión Choco Plaza" value={money(t.comision)} />
+      <StatTile icon={Wallet} label="Comisión Chocó Plaza" value={money(t.comision)} />
       <StatTile icon={Bike} label="Envíos (domiciliarios)" value={money(t.envios)} hint={`${t.entregados} entregados`} />
       <StatTile icon={Receipt} label="Ticket promedio" value={money(t.ticket_promedio)} hint={`Cancelados: ${t.cancelados} (${cancelRate} %)`} />
     </div>

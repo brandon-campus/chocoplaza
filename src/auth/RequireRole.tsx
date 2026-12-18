@@ -71,10 +71,10 @@ export default function RequireRole({ role, children }: { role: Role; children: 
       >
         <p className="t-body-md muted">
           {suspended
-            ? 'El equipo de Choco Plaza desactivó esta cuenta. Escríbenos si crees que es un error.'
+            ? 'El equipo de Chocó Plaza desactivó esta cuenta. Escríbenos si crees que es un error.'
             : role === 'negocio'
-              ? 'El equipo de Choco Plaza verifica cada negocio antes de que pueda vender. Te avisamos cuando esté listo.'
-              : 'El equipo de Choco Plaza revisa tus documentos antes de que puedas recibir pedidos. Te avisamos cuando esté listo.'}
+              ? 'El equipo de Chocó Plaza verifica cada negocio antes de que pueda vender. Te avisamos cuando esté listo.'
+              : 'El equipo de Chocó Plaza revisa tus documentos antes de que puedas recibir pedidos. Te avisamos cuando esté listo.'}
         </p>
         <button className="btn btn-ghost" onClick={signOut}>
           Cerrar sesión

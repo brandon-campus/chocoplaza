@@ -12,8 +12,8 @@ export default defineConfig({
       includeAssets: ['favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'logo-mark.svg'],
       manifest: {
         id: '/',
-        name: 'Choco Plaza: los negocios de Quibdó',
-        short_name: 'Choco Plaza',
+        name: 'Chocó Plaza: los negocios de Quibdó',
+        short_name: 'Chocó Plaza',
         description: 'Pide a domicilio en los negocios de Quibdó, reserva hotel y contacta profesionales del Chocó.',
         lang: 'es-CO',
         dir: 'ltr',

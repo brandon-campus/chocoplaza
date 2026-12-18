@@ -47,11 +47,11 @@ export default function Jobs() {
   const jobs = useDemoData ? demoJobs : realJobs;
 
   const apply = (job) =>
-    startChat(job.businessId, `Hola, vi la vacante de ${job.title} en Choco Plaza y me interesa. ¿Cómo puedo postularme?`);
+    startChat(job.businessId, `Hola, vi la vacante de ${job.title} en Chocó Plaza y me interesa. ¿Cómo puedo postularme?`);
 
   return (
     <div className="page">
-      <PageHeader title="Ofertas de empleo" subtitle="Vacantes publicadas por los negocios de Choco Plaza" />
+      <PageHeader title="Ofertas de empleo" subtitle="Vacantes publicadas por los negocios de Chocó Plaza" />
 
       {!pro && (
         <section className="card pro-gate">
@@ -60,7 +60,7 @@ export default function Jobs() {
           </span>
           <h2 className="t-headline-sm">Las ofertas de empleo son para usuarios PRO</h2>
           <p className="t-body-md muted">
-            Con Choco Plaza PRO ves las vacantes de los negocios de Quibdó, además de descuentos exclusivos y prioridad en horas de
+            Con Chocó Plaza PRO ves las vacantes de los negocios de Quibdó, además de descuentos exclusivos y prioridad en horas de
             mucha demanda.
           </p>
           {useDemoData ? (

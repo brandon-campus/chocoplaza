@@ -9,7 +9,7 @@ type RegRole = SignUpInput['role'];
 
 const ROLES: { id: RegRole; title: string; text: string; icon: typeof Store }[] = [
   { id: 'comprador', title: 'Quiero comprar', text: 'Pide a los negocios de Quibdó y recibe en tu casa.', icon: ShoppingBag },
-  { id: 'negocio', title: 'Tengo un negocio', text: 'Vende en Choco Plaza. Verificamos tu negocio antes de publicarlo.', icon: Store },
+  { id: 'negocio', title: 'Tengo un negocio', text: 'Vende en Chocó Plaza. Verificamos tu negocio antes de publicarlo.', icon: Store },
   { id: 'domiciliario', title: 'Quiero ser domiciliario', text: 'Entrega pedidos. Revisamos tus documentos antes de activarte.', icon: Bike },
 ];
 
@@ -21,7 +21,7 @@ const CATEGORIES = [
 ];
 
 export default function Register() {
-  useSeo({ title: 'Crear cuenta', description: 'Crea tu cuenta en Choco Plaza: compra en los negocios de Quibdó, registra tu negocio para vender en línea o trabaja como domiciliario.' });
+  useSeo({ title: 'Crear cuenta', description: 'Crea tu cuenta en Chocó Plaza: compra en los negocios de Quibdó, registra tu negocio para vender en línea o trabaja como domiciliario.' });
   const { signUp } = useAuth();
   const navigate = useNavigate();
   const [role, setRole] = useState<RegRole | null>(null);

@@ -25,7 +25,7 @@ const og = svg(
   <circle cx="1100" cy="560" r="260" fill="${C.verde}" opacity="0.08"/>
   <circle cx="1130" cy="70" r="140" fill="${C.ambar}" opacity="0.05"/>
   <g transform="translate(90 175) scale(0.55)"><rect width="512" height="512" rx="112" fill="#0b3d3d"/>${marca}</g>
-  <text x="420" y="285" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="92" font-weight="800" fill="#ffffff">Choco Plaza</text>
+  <text x="420" y="285" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="92" font-weight="800" fill="#ffffff">Chocó Plaza</text>
   <text x="422" y="355" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="40" font-weight="600" fill="${C.menta}">Los negocios de Quibdó en una sola app</text>
   <text x="422" y="420" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="30" fill="#cbd5e1">Domicilios, reservas y chat con negocios locales.</text>`,
   { w: 1200, h: 630 },

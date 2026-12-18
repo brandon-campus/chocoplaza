@@ -1,5 +1,5 @@
 -- =====================================================================
--- Prueba de permisos (RLS) de Choco Plaza con las cuentas reales del proyecto.
+-- Prueba de permisos (RLS) de Chocó Plaza con las cuentas reales del proyecto.
 -- Uso: pegar en Supabase → SQL Editor y ejecutar. No cambia nada: al final lanza
 -- un error a propósito con el resultado, y así se deshace todo lo que intentó.
 -- Cada línea dice OK o FALLA. Correrla después de cada migración.

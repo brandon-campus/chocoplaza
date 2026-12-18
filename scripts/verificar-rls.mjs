@@ -1,4 +1,4 @@
-// Verifica las políticas RLS de Choco Plaza con cuentas de prueba reales.
+// Verifica las políticas RLS de Chocó Plaza con cuentas de prueba reales.
 // Uso: node --env-file=.env.local --env-file=.env.test scripts/verificar-rls.mjs
 //
 // .env.test (no se sube a git) necesita cuatro cuentas ya confirmadas:

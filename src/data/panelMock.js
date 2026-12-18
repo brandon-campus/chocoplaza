@@ -26,7 +26,7 @@ export const plans = [
     name: 'Premium',
     for: 'Negocios estructurados, como carnicerías o restaurantes',
     productLimit: null,
-    features: ['Todo lo del Medio', 'Productos ilimitados', 'Posición destacada en el catálogo', 'Gestión publicitaria del equipo de Choco Plaza'],
+    features: ['Todo lo del Medio', 'Productos ilimitados', 'Posición destacada en el catálogo', 'Gestión publicitaria del equipo de Chocó Plaza'],
   },
 ];
 export const getPlan = (id) => plans.find((p) => p.id === id);
@@ -129,7 +129,7 @@ export const adminKpis = {
   weekCommission: 452700,
 };
 
-/** Uso del asistente Choco en la semana (admin). */
+/** Uso del asistente Chocó en la semana (admin). */
 export const assistantUsage = {
   conversations: 214,
   messages: 1032,

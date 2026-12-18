@@ -17,7 +17,7 @@ const NAV = [
   { to: '/cuenta', label: 'Mi cuenta', icon: User },
 ];
 
-// Pantallas con barra de acción fija abajo: ahí el botón flotante de Choco estorbaría.
+// Pantallas con barra de acción fija abajo: ahí el botón flotante de Chocó estorbaría.
 // El asistente sigue disponible desde la barra superior.
 const HIDE_FAB = [/^\/carrito/, /^\/checkout/, /^\/producto\//, /^\/chat\/.+/];
 
@@ -113,7 +113,7 @@ export default function Layout() {
             <Bot size={20} />
           </span>
           <span>
-            <strong>Pregúntale a Choco</strong>
+            <strong>Pregúntale a Chocó</strong>
             <small>Tu asistente para encontrar lo que necesitas</small>
           </span>
         </button>
@@ -122,7 +122,7 @@ export default function Layout() {
             <Avatar src={user.avatar} name={user.fullName} />
             <span>
               <strong>{user.fullName}</strong>
-              <small>{pro ? 'Choco Plaza PRO' : 'Cuenta gratuita'}</small>
+              <small>{pro ? 'Chocó Plaza PRO' : 'Cuenta gratuita'}</small>
             </span>
           </Link>
         ) : (
@@ -148,7 +148,7 @@ export default function Layout() {
           </div>
           <HeaderSearch />
           <div className="topbar-actions">
-            <button className="icon-btn topbar-choco" onClick={() => setAssistantOpen(true)} aria-label="Abrir asistente Choco">
+            <button className="icon-btn topbar-choco" onClick={() => setAssistantOpen(true)} aria-label="Abrir asistente Chocó">
               <Bot size={22} />
             </button>
             <Link to="/carrito" className="icon-btn" aria-label={`Carrito, ${cartCount} productos`}>
@@ -207,9 +207,9 @@ export default function Layout() {
       </nav>
 
       {showFab && (
-        <button className="choco-fab" onClick={() => setAssistantOpen(true)} aria-label="Abrir asistente Choco">
+        <button className="choco-fab" onClick={() => setAssistantOpen(true)} aria-label="Abrir asistente Chocó">
           <Bot size={24} />
-          <span>Choco</span>
+          <span>Chocó</span>
         </button>
       )}
 

@@ -1,4 +1,4 @@
-// Intermediario entre la app y el flujo de n8n del asistente Choco.
+// Intermediario entre la app y el flujo de n8n del asistente Chocó.
 // - Exige sesión: el user_id sale del token de Supabase, nunca del navegador.
 // - La URL y la clave del webhook viven como secretos de la función, no en el código de la app.
 // Secretos: N8N_WEBHOOK_URL, N8N_HEADER_NAME, N8N_HEADER_VALUE.
@@ -30,7 +30,7 @@ Deno.serve(async (req) => {
     global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
   });
   const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) return json({ error: 'Inicia sesión para hablar con Choco.' }, 401);
+  if (error || !data.user) return json({ error: 'Inicia sesión para hablar con Chocó.' }, 401);
 
   let body: { message?: unknown; conversation_id?: unknown };
   try {
@@ -52,12 +52,12 @@ Deno.serve(async (req) => {
       signal: AbortSignal.timeout(45_000),
     });
   } catch {
-    return json({ error: 'Choco tardó demasiado en responder. Intenta de nuevo.' }, 504);
+    return json({ error: 'Chocó tardó demasiado en responder. Intenta de nuevo.' }, 504);
   }
-  if (!res.ok) return json({ error: 'Choco no pudo responder ahora. Intenta de nuevo en un momento.' }, 502);
+  if (!res.ok) return json({ error: 'Chocó no pudo responder ahora. Intenta de nuevo en un momento.' }, 502);
 
   const out = await res.json().catch(() => null);
-  if (!out || typeof out.reply !== 'string') return json({ error: 'Choco no pudo responder ahora.' }, 502);
+  if (!out || typeof out.reply !== 'string') return json({ error: 'Chocó no pudo responder ahora.' }, 502);
 
   const ids = (v: unknown) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && UUID.test(x)).slice(0, 6) : []);
   return json({

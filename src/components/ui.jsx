@@ -76,7 +76,7 @@ export function PageHeader({ title, subtitle, back = true, action }) {
 
 export function VerifiedBadge({ compact = false }) {
   return (
-    <span className="verified" title="Negocio verificado por Choco Plaza">
+    <span className="verified" title="Negocio verificado por Chocó Plaza">
       <BadgeCheck size={compact ? 14 : 16} />
       {!compact && <span>Verificado</span>}
     </span>

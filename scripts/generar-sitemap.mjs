@@ -60,7 +60,7 @@ ${urls
 writeFileSync(new URL('../public/sitemap.xml', import.meta.url), xml);
 writeFileSync(
   new URL('../public/robots.txt', import.meta.url),
-  `# Choco Plaza
+  `# Chocó Plaza
 User-agent: *
 Allow: /
 Disallow: /proveedor

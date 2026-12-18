@@ -73,7 +73,7 @@ function DemoAdminRoot() {
 
   return (
     <AdminContext.Provider value={value}>
-      <PanelLayout variant="admin" label="Administración" nav={nav} user={{ name: 'Equipo Choco Plaza', role: 'Administrador' }} />
+      <PanelLayout variant="admin" label="Administración" nav={nav} user={{ name: 'Equipo Chocó Plaza', role: 'Administrador' }} />
     </AdminContext.Provider>
   );
 }
@@ -132,7 +132,7 @@ function DemoAdminHome() {
 
           <section className="card">
             <h2 className="t-headline-sm card-title">
-              <Bot size={18} /> Asistente Choco
+              <Bot size={18} /> Asistente Chocó
             </h2>
             <dl className="totals plain">
               <div>
@@ -467,7 +467,7 @@ function DemoAdminPayments() {
       <PageHeader title="Pagos y conciliación" subtitle={`Ciclo ${adminPayoutCycle.period}`} back={false} />
       <div className="stat-grid four">
         <StatTile label="Cobrado por la pasarela" value={money(adminPayoutCycle.gatewayCollected)} hint="Ventas + domicilios" />
-        <StatTile label="Comisión Choco Plaza" value={money(totals.commission)} hint={`${Math.round(rate * 100)} % de ejemplo`} />
+        <StatTile label="Comisión Chocó Plaza" value={money(totals.commission)} hint={`${Math.round(rate * 100)} % de ejemplo`} />
         <StatTile label="Ya liquidado a negocios" value={money(totals.paid)} />
         <StatTile label="Por liquidar" value={money(toPay)} />
       </div>

@@ -6,17 +6,17 @@ import sabores from '../assets/story_sabores.jpg';
 import artesanias from '../assets/story_artesanias.jpg';
 
 export const DEFAULT_CONTENT = {
-  brand: { name: 'Choco Plaza', tagline: 'El marketplace de Quibdó', logoUrl: null },
+  brand: { name: 'Chocó Plaza', tagline: 'El marketplace de Quibdó', logoUrl: null },
   texts: {
     heroKicker: 'Quibdó, Chocó',
     heroSubtitle: '¿Qué necesitas hoy? Pide a los negocios de tu ciudad sin salir de casa.',
     searchPlaceholder: 'Carne, almuerzo, electricista…',
-    chocoGreeting: 'Soy Choco. Te ayudo a encontrar negocios, productos y servicios de Quibdó, o a ver cómo va tu pedido.',
-    chocoInvite: 'Hola, soy Choco. Te ayudo a encontrar negocios, productos y servicios de Quibdó. Para hablar conmigo, ingresa a tu cuenta o crea una gratis.',
+    chocoGreeting: 'Soy Chocó. Te ayudo a encontrar negocios, productos y servicios de Quibdó, o a ver cómo va tu pedido.',
+    chocoInvite: 'Hola, soy Chocó. Te ayudo a encontrar negocios, productos y servicios de Quibdó. Para hablar conmigo, ingresa a tu cuenta o crea una gratis.',
     bannerJobsTitle: 'Ofertas de empleo en Quibdó',
-    bannerJobsText: 'Los negocios de Choco Plaza publican sus vacantes aquí.',
+    bannerJobsText: 'Los negocios de Chocó Plaza publican sus vacantes aquí.',
     bannerSellTitle: '¿Tienes un negocio?',
-    bannerSellText: 'Vende en Choco Plaza y recibe pedidos pagados. Se registra con una cuenta de negocio aparte.',
+    bannerSellText: 'Vende en Chocó Plaza y recibe pedidos pagados. Se registra con una cuenta de negocio aparte.',
   },
   announcement: { enabled: false, text: '', linkUrl: '', linkLabel: '', startsAt: '', endsAt: '' },
 };

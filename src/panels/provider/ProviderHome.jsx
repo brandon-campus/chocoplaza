@@ -30,7 +30,7 @@ export default function ProviderHome() {
       </div>
 
       <div className="stat-grid">
-        <StatTile icon={Wallet} label="Ventas de hoy" value={money(stats.salesToday)} hint="Pagadas en Choco Plaza" />
+        <StatTile icon={Wallet} label="Ventas de hoy" value={money(stats.salesToday)} hint="Pagadas en Chocó Plaza" />
         <StatTile icon={Package} label="Pedidos de hoy" value={stats.ordersToday} />
         <StatTile icon={Eye} label="Vistas de historias" value={stats.storyViews} hint="Últimas 24 horas" />
         <StatTile icon={Store} label="Visitas al perfil" value={stats.profileVisits ?? '—'} hint={stats.profileVisits === null ? 'Disponible pronto' : 'Últimos 7 días'} />

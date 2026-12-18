@@ -8,7 +8,7 @@ const ROLES = [
   { to: '/', icon: ShoppingBag, title: 'Comprador', text: 'Isabel Mena compra en los negocios de Quibdó.', device: 'Celular y computador' },
   { to: '/proveedor', icon: Store, title: 'Negocio', text: 'Carnicería El Buen Corte recibe pedidos y administra su catálogo.', device: 'Celular y computador' },
   { to: '/domiciliario', icon: Bike, title: 'Domiciliario', text: 'Wilmer Rentería acepta y entrega pedidos.', device: 'Solo celular' },
-  { to: '/admin', icon: ShieldCheck, title: 'Administrador', text: 'El equipo de Choco Plaza opera la plataforma.', device: 'Solo computador' },
+  { to: '/admin', icon: ShieldCheck, title: 'Administrador', text: 'El equipo de Chocó Plaza opera la plataforma.', device: 'Solo computador' },
 ];
 
 export default function DemoRoles() {

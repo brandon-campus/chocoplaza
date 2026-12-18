@@ -1,4 +1,4 @@
-# Base de datos de Choco Plaza (Supabase)
+# Base de datos de Chocó Plaza (Supabase)
 
 ## 1. Aplicar el esquema
 
