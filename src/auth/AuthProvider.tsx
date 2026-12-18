@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import { NEW_PASSWORD_PATH, endRecovery } from '../lib/recoveryLink';
 import type { Profile, Role, Verification } from './types';
 
 export interface SignUpInput {
@@ -21,6 +22,9 @@ interface AuthState {
   loading: boolean;
   signIn: (email: string, password: string) => Promise<string | null>;
   signUp: (input: SignUpInput) => Promise<string | null>;
+  /** Envía el correo con el enlace para crear una clave nueva. */
+  requestPasswordReset: (email: string) => Promise<string | null>;
+  updatePassword: (password: string) => Promise<string | null>;
   signOut: () => Promise<void>;
   reload: () => Promise<void>;
 }
@@ -34,9 +38,12 @@ const ERRORS_BY_CODE: Record<string, string> = {
   user_already_exists: 'Ya existe una cuenta con ese correo.',
   email_exists: 'Ya existe una cuenta con ese correo.',
   weak_password: 'La contraseña es muy débil. Usa al menos 8 caracteres combinando letras y números.',
-  over_email_send_rate_limit: 'Se enviaron demasiados correos de confirmación en poco tiempo. Espera unos minutos y vuelve a intentarlo.',
+  over_email_send_rate_limit: 'Se enviaron demasiados correos en poco tiempo. Espera unos minutos y vuelve a intentarlo.',
   over_request_rate_limit: 'Demasiados intentos seguidos. Espera unos minutos y vuelve a intentarlo.',
   email_address_invalid: 'Ese correo no es válido.',
+  email_address_not_authorized: 'No pudimos enviar el correo a esa dirección. Escríbenos para ayudarte.',
+  same_password: 'La contraseña nueva debe ser distinta de la anterior.',
+  session_not_found: 'El enlace venció. Pide uno nuevo para cambiar la contraseña.',
   signup_disabled: 'El registro está desactivado por ahora.',
 };
 
@@ -106,7 +113,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return error ? translate(error) : null;
   }, []);
 
+  const requestPasswordReset = useCallback(async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}${NEW_PASSWORD_PATH}` });
+    return error ? translate(error) : null;
+  }, []);
+
+  const updatePassword = useCallback(async (password: string) => {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) return translate(error);
+    endRecovery();
+    return null;
+  }, []);
+
   const signOut = useCallback(async () => {
+    endRecovery();
     await supabase.auth.signOut();
   }, []);
 
@@ -120,7 +140,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ session, profile: current, verification: userId ? verification : null, loading, signIn, signUp, signOut, reload }}
+      value={{ session, profile: current, verification: userId ? verification : null, loading, signIn, signUp, requestPasswordReset, updatePassword, signOut, reload }}
     >
       {children}
     </AuthContext.Provider>

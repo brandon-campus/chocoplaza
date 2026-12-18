@@ -4,6 +4,8 @@ import { Check, ChevronRight, ExternalLink, Loader2, Repeat, Wallet } from 'luci
 import { getCategory } from '../../data/mock';
 import { COMMISSION_RATE, getPlan, plans } from '../../data/panelMock';
 import { money } from '../../lib/format';
+import { useAuth } from '../../auth/AuthProvider';
+import { READ_ONLY_TEXT } from '../../auth/ViewAs';
 import { useApp } from '../../state/AppState';
 import { EmptyState, PageHeader } from '../../components/ui';
 import { DEMO_MODE } from '../../lib/supabase';
@@ -234,6 +236,38 @@ export function ProviderPlan() {
   );
 }
 
+/** Envía el mismo correo que "¿Olvidaste tu contraseña?": el enlace abre /nueva-clave. */
+function ChangePassword() {
+  const { accountEmail, isReal, viewing } = useProvider();
+  const { requestPasswordReset } = useAuth();
+  const { showToast } = useApp();
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+
+  const send = async () => {
+    if (viewing) return showToast({ text: READ_ONLY_TEXT });
+    if (!isReal) return showToast({ text: 'En la demo no hay una cuenta real para cambiar la contraseña.' });
+    setSending(true);
+    const error = await requestPasswordReset(accountEmail);
+    setSending(false);
+    if (error) return showToast({ text: error });
+    setSent(true);
+  };
+
+  if (sent) {
+    return (
+      <p className="t-body-sm" role="status">
+        Te enviamos un enlace a <strong>{accountEmail}</strong>. Ábrelo para crear tu contraseña nueva. Si no lo ves en unos minutos, mira en spam.
+      </p>
+    );
+  }
+  return (
+    <button type="button" className="btn btn-ghost btn-sm" onClick={send} disabled={sending}>
+      {sending && <Loader2 size={16} className="spin" />} Cambiar contraseña
+    </button>
+  );
+}
+
 export function ProviderSettings() {
   const { accountEmail, isReal } = useProvider();
   const [prefs, setPrefs] = useState({ orders: true, messages: true, payouts: true, sound: true });
@@ -260,7 +294,7 @@ export function ProviderSettings() {
             defaultValue={isReal ? '' : 'Bancolombia · Ahorros · **** 4821'}
           />
         </Field>
-        <button className="btn btn-ghost btn-sm">Cambiar contraseña</button>
+        <ChangePassword />
       </section>
     </div>
   );

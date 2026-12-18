@@ -74,6 +74,8 @@ Disallow: /chat
 Disallow: /cuenta
 Disallow: /empleos
 Disallow: /ingresar
+Disallow: /recuperar
+Disallow: /nueva-clave
 Disallow: /demo
 Disallow: /buscar?q=
 

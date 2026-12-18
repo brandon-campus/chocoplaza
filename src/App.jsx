@@ -2,6 +2,8 @@ import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import RequireRole from './auth/RequireRole';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
+import ForgotPassword from './pages/auth/ForgotPassword';
+import NewPassword from './pages/auth/NewPassword';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import Category from './pages/Category';
@@ -78,6 +80,8 @@ export default function App() {
       {/* Cuentas */}
       <Route path="ingresar" element={<Login />} />
       <Route path="registro" element={<Register />} />
+      <Route path="recuperar" element={<ForgotPassword />} />
+      <Route path="nueva-clave" element={<NewPassword />} />
 
       {/* Negocio (proveedor) */}
       <Route

@@ -59,6 +59,11 @@ export default function Login() {
         </button>
       </form>
       <p className="t-body-sm center">
+        <Link to="/recuperar" state={{ email: email.trim() }} className="link t-label-lg">
+          ¿Olvidaste tu contraseña?
+        </Link>
+      </p>
+      <p className="t-body-sm center">
         ¿No tienes cuenta?{' '}
         <Link to="/registro" className="link t-label-lg">
           Regístrate

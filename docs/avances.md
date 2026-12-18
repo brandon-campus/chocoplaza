@@ -153,3 +153,14 @@ Pedido del cliente: que el admin sienta que controla la plataforma. Hasta ahora 
   * El panel del admin se recarga solo cuando entra o cambia un pedido, y avisa "Nuevo pedido X".
 * "Estadísticas" quedó en el menú del admin real; antes solo aparecía en el de la demo.
 * Base de datos (migración `20261204150000_apariencia_contenido.sql`): tablas `site_settings` (una fila con `content` en jsonb) y `hero_slides`. Todos leen y solo el admin escribe. Hay una política para que el admin suba a `media/site/`, y las dos tablas están en Realtime. Probado: un comprador lee pero no puede modificar; el admin modifica y ve también las fotos apagadas.
+
+## 14. Recuperar contraseña (18 dic 2026)
+Reporte del cliente (reunión del 4 dic): intentó recuperar su cuenta y terminó creando otra. Causa: el flujo no existía. No había enlace en Ingresar, ni pantallas, ni llamada a Supabase.
+* **Flujo nuevo:** "¿Olvidaste tu contraseña?" en `/ingresar` → `/recuperar` pide el correo y Supabase envía el enlace → `/nueva-clave` para escribir la contraseña dos veces → entra con sesión iniciada al panel de su rol.
+  * El mensaje no dice si el correo tiene cuenta, para que nadie pueda averiguar quién está registrado.
+  * Enlace vencido o usado: lo explica y ofrece pedir otro. Si un enlace válido cae en otra pantalla, se lleva igual a `/nueva-clave` (`src/lib/recoveryLink.ts`).
+  * Al registrarse con un correo que ya existe, Supabase no avisa ni envía nada. La pantalla "Revisa tu correo" ahora ofrece recuperar la contraseña.
+  * En el panel del negocio, Configuración → "Cambiar contraseña" envía ese mismo correo a la cuenta. En "Ver como" y en la demo solo muestra un aviso.
+* **URL de Supabase Auth**, comprobadas desde afuera el 18 dic: el Site URL es `https://choco-plaza.vercel.app` (reemplaza lo pendiente en las secciones 9 a 11). Ese dominio acepta cualquier ruta, incluida `/nueva-clave`. `localhost:5173` no está permitido: en desarrollo el enlace lleva a producción.
+* Probado en Chrome con Supabase simulado. Falta probarlo con un correo real.
+* **Pendiente:** confirmar que haya un SMTP propio en Supabase → Authentication → SMTP. Sin él, Supabase solo envía a los miembros del equipo del proyecto y con un tope bajo por hora.

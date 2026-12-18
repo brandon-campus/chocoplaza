@@ -69,6 +69,14 @@ export default function Register() {
           <p className="t-body-md">
             Te enviamos un enlace a <strong>{sentTo}</strong>. Ábrelo para confirmar tu cuenta y después ingresa.
           </p>
+          {/* Con un correo ya registrado Supabase no avisa ni envía nada: se ofrece la salida correcta */}
+          <p className="t-body-sm muted">
+            ¿No te llega? Si ya tenías una cuenta con este correo,{' '}
+            <Link to="/recuperar" state={{ email: sentTo }} className="link">
+              recupera tu contraseña
+            </Link>
+            .
+          </p>
           <button className="btn btn-primary btn-block" onClick={() => navigate('/ingresar')}>
             Ir a ingresar
           </button>
